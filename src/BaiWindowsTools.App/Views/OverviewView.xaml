@@ -1,0 +1,227 @@
+﻿<UserControl x:Class="BaiWindowsTools.App.Views.OverviewView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DesignHeight="600" d:DesignWidth="900">
+    <UserControl.Resources>
+        <!--
+            系统概览的一行「文字 + 占用条」：处理器 / 内存 / 显卡共用。
+            条的颜色由 UsageLevelBrush 转换器按级别给出（正常=蓝、告警=琥珀、危险=红）。
+        -->
+        <DataTemplate x:Key="SpecRowTemplate">
+            <Grid Margin="0,0,0,10">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="64" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <TextBlock Grid.Column="0" Text="{Binding Label}" Style="{StaticResource InfoLabel}"
+                           Margin="0,0,12,0" />
+
+                <StackPanel Grid.Column="1">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="{Binding Value}" Style="{StaticResource InfoValue}"
+                                   TextTrimming="CharacterEllipsis" />
+                        <!-- 百分比用等宽，多行之间能竖着对齐 -->
+                        <TextBlock Grid.Column="1" Text="{Binding Percent, StringFormat={}{0}%}"
+                                   Style="{StaticResource MonoCaption}" Margin="10,0,0,0"
+                                   VerticalAlignment="Top" />
+                    </Grid>
+                    <ProgressBar Style="{StaticResource UsageBar}" Margin="0,5,0,0"
+                                 Value="{Binding Percent, Mode=OneWay}"
+                                 Foreground="{Binding Level, Converter={StaticResource UsageLevelBrush}}" />
+                </StackPanel>
+            </Grid>
+        </DataTemplate>
+
+        <!-- 磁盘一行：名称 | 容量文字 | 剩余条（同一行内，不是上下两行） -->
+        <DataTemplate x:Key="DiskRowTemplate">
+            <Grid Margin="0,0,0,7">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="64" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <TextBlock Grid.Column="0" Text="{Binding Name}" Style="{StaticResource MonoText}"
+                           Margin="0,0,12,0" />
+                <TextBlock Grid.Column="1" Text="{Binding Text}" MinWidth="168"
+                           Style="{StaticResource MonoCaption}" Margin="0,0,12,0" />
+                <ProgressBar Grid.Column="2" Style="{StaticResource UsageBar}"
+                             VerticalAlignment="Center"
+                             Value="{Binding FreePercent, Mode=OneWay}"
+                             Foreground="{Binding Level, Converter={StaticResource UsageLevelBrush}}" />
+            </Grid>
+        </DataTemplate>
+
+        <!-- 纯文字行：音频设备可能有多行 -->
+        <DataTemplate x:Key="TextRowTemplate">
+            <Grid Margin="0,0,0,8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="64" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Grid.Column="0" Text="{Binding Label}" Style="{StaticResource InfoLabel}"
+                           Margin="0,0,12,0" />
+                <TextBlock Grid.Column="1" Text="{Binding Value}" Style="{StaticResource InfoValue}" />
+            </Grid>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="24">
+        <StackPanel>
+            <TextBlock Text="概览" Style="{StaticResource PageTitle}" />
+            <TextBlock Style="{StaticResource Caption}" Margin="0,4,0,16"
+                       Text="本机信息、引擎状态与模块目录汇总。" />
+
+            <!--
+                系统概览：Processor / Memory / Gpu / Disk / Audio / System 全部是
+                当前用户权限下的只读查询（SystemInfoService），不经过提权执行服务。
+                温度**刻意没有**：本机标准接口需要提权、免提权的替代只是主板 ACPI 热区
+                而非 CPU 核心温度，用户已决定不显示这种容易误读的数字。
+            -->
+            <Grid Margin="0,0,0,6">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Grid.Column="0" Text="系统概览" Style="{StaticResource SectionHeader}"
+                           Margin="0" VerticalAlignment="Center" />
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="占用率为瞬时值" Style="{StaticResource Caption}"
+                               VerticalAlignment="Center" Margin="0,0,10,0" />
+                    <Button Content="刷新实时状态"
+                            Command="{Binding DataContext.RefreshLiveStatusCommand,
+                                              RelativeSource={RelativeSource AncestorType=Window}}" />
+                </StackPanel>
+            </Grid>
+
+            <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+                <StackPanel>
+                    <TextBlock Text="{Binding SystemInfoSummary}" Style="{StaticResource Caption}"
+                               Margin="0,0,0,10"
+                               Visibility="{Binding IsSystemInfoLoading, Converter={StaticResource InverseBooleanToVisibility}}" />
+                    <TextBlock Text="正在读取本机配置…" Style="{StaticResource Caption}" Margin="0,0,0,10"
+                               Visibility="{Binding IsSystemInfoLoading, Converter={StaticResource BooleanToVisibility}}" />
+
+                    <ItemsControl ItemsSource="{Binding SpecRows}" ItemTemplate="{StaticResource SpecRowTemplate}" />
+
+                    <!-- 存储：多个磁盘，每个一行 -->
+                    <Grid Margin="0,4,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="64" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="存储" Style="{StaticResource InfoLabel}"
+                                   Margin="0,0,12,0" />
+                        <ItemsControl Grid.Column="1" ItemsSource="{Binding DiskRows}"
+                                      ItemTemplate="{StaticResource DiskRowTemplate}" />
+                    </Grid>
+
+                    <ItemsControl ItemsSource="{Binding TextRows}" ItemTemplate="{StaticResource TextRowTemplate}" />
+
+                    <TextBlock Text="{Binding SystemInfoError}" Style="{StaticResource Caption}"
+                               Margin="0,4,0,0" Foreground="{DynamicResource DangerBrush}"
+                               Visibility="{Binding HasSystemInfoError, Converter={StaticResource BooleanToVisibility}}" />
+                </StackPanel>
+            </Border>
+
+            <!--
+                引擎与执行服务：把原来「执行服务状态」与「引擎实时状态」两张卡并成一条，
+                重复的「未还原变更」只出现一次。
+            -->
+            <TextBlock Text="引擎与执行服务" Style="{StaticResource SectionHeader}" />
+            <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="64" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <TextBlock Grid.Column="0" Text="执行服务" Style="{StaticResource InfoLabel}" Margin="0,0,12,0" />
+                    <StackPanel Grid.Column="1">
+                        <StackPanel Orientation="Horizontal">
+                            <Border Style="{StaticResource EngineDot}" Margin="0,0,6,0" />
+                            <TextBlock Text="{Binding EngineStatus}" FontWeight="SemiBold" />
+                        </StackPanel>
+                        <TextBlock Text="{Binding EngineStatusDetail}" Style="{StaticResource Caption}" Margin="0,4,0,0" />
+                        <TextBlock Text="{Binding LiveError}" Style="{StaticResource Caption}" Margin="0,4,0,0"
+                                   Foreground="{DynamicResource DangerBrush}"
+                                   Visibility="{Binding HasLiveError, Converter={StaticResource BooleanToVisibility}}" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- 实时读数：版本 / 还原点 / 账本计数 / 模块状态 -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="64" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Grid.Row="0" Grid.Column="0" Text="引擎版本" Style="{StaticResource InfoLabel}" />
+                    <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding LiveEngineVersion}"
+                               Style="{StaticResource MonoInfoValue}" />
+
+                    <TextBlock Grid.Row="1" Grid.Column="0" Text="系统还原点" Style="{StaticResource InfoLabel}"
+                               Margin="0,8,12,0" />
+                    <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding RestorePointText}"
+                               Style="{StaticResource InfoValue}" Margin="0,8,0,0" />
+
+                    <TextBlock Grid.Row="2" Grid.Column="0" Text="未还原变更" Style="{StaticResource InfoLabel}"
+                               Margin="0,8,12,0" />
+                    <StackPanel Grid.Row="2" Grid.Column="1" Orientation="Horizontal" Margin="0,8,0,0">
+                        <TextBlock Text="{Binding LiveActiveApplies}" Style="{StaticResource MonoInfoValue}" />
+                        <TextBlock Text="　其中需要恢复 " Style="{StaticResource Caption}"
+                                   VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding LiveRecoveryRequired}" Style="{StaticResource MonoInfoValue}" />
+                    </StackPanel>
+
+                    <TextBlock Grid.Row="3" Grid.Column="0" Text="模块实时状态" Style="{StaticResource InfoLabel}"
+                               Margin="0,8,12,0" />
+                    <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding LiveModuleStates}"
+                               Style="{StaticResource InfoValue}" Margin="0,8,0,0" />
+                </Grid>
+            </Border>
+
+            <!-- 目录统计：四个大数字卡压成三张小卡 -->
+            <TextBlock Text="模块目录" Style="{StaticResource SectionHeader}" />
+            <UniformGrid Rows="1" Columns="3" Margin="0,0,0,16">
+                <Border Style="{StaticResource Card}" Margin="0,0,8,0" Padding="12,10">
+                    <StackPanel>
+                        <TextBlock Text="模块总数" Style="{StaticResource CardTitle}" />
+                        <TextBlock Text="{Binding TotalModules}" Style="{StaticResource MonoText}"
+                                   FontSize="18" FontWeight="SemiBold" Margin="0,2,0,0" />
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Card}" Margin="0,0,8,0" Padding="12,10">
+                    <StackPanel>
+                        <TextBlock Text="分类数" Style="{StaticResource CardTitle}" />
+                        <TextBlock Text="{Binding CategoryCount}" Style="{StaticResource MonoText}"
+                                   FontSize="18" FontWeight="SemiBold" Margin="0,2,0,0" />
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Card}" Padding="12,10">
+                    <StackPanel>
+                        <TextBlock Text="配置预设" Style="{StaticResource CardTitle}" />
+                        <TextBlock Text="{Binding ProfileCount}" Style="{StaticResource MonoText}"
+                                   FontSize="18" FontWeight="SemiBold" Margin="0,2,0,0" />
+                    </StackPanel>
+                </Border>
+            </UniformGrid>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

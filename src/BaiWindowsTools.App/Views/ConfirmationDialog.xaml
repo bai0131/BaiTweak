@@ -1,0 +1,44 @@
+﻿<Window x:Class="BaiWindowsTools.App.Views.ConfirmationDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="确认" SizeToContent="Height" Width="560"
+        WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
+        Background="{DynamicResource WindowBackgroundBrush}"
+        UseLayoutRounding="True"
+        ShowInTaskbar="False">
+    <StackPanel Margin="20">
+        <TextBlock Text="{Binding Title}" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap" />
+
+        <TextBlock Text="{Binding Summary}" TextWrapping="Wrap" Margin="0,12,0,0" />
+
+        <!-- 高风险项：底色与描边都来自调色板，深色下不再是一块刺眼的浅黄 -->
+        <Border Style="{StaticResource CalloutWarning}" Margin="0,14,0,0"
+                Visibility="{Binding HasHighRisk, Converter={StaticResource BooleanToVisibility}}">
+            <StackPanel>
+                <TextBlock Text="以下高风险项需要你明确确认：" FontWeight="SemiBold"
+                           Foreground="{DynamicResource WarningBrush}" />
+                <ItemsControl ItemsSource="{Binding HighRiskModuleLines}" Margin="0,8,0,0">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding}" TextWrapping="Wrap"
+                                       Foreground="{DynamicResource WarningBrush}" />
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </Border>
+
+        <CheckBox x:Name="SkipRestorePointCheckBox" Margin="0,14,0,0"
+                  Content="跳过创建系统还原点（不推荐）"
+                  Visibility="{Binding NeedsRestorePoint, Converter={StaticResource BooleanToVisibility}}" />
+
+        <TextBlock Margin="0,12,0,0" Style="{StaticResource Caption}"
+                   Text="执行会请求管理员权限（UAC）。每个变更都会先记录原始状态到事务账本，之后可随时回滚。"
+                   TextWrapping="Wrap" />
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,0,0">
+            <Button Content="取消" IsCancel="True" Margin="0,0,10,0" Click="OnCancel" />
+            <Button Content="确认执行" Style="{StaticResource PrimaryButton}" IsDefault="True" Click="OnConfirm" />
+        </StackPanel>
+    </StackPanel>
+</Window>

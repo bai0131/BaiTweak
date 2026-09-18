@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/BaiWindowsTools.App/BaiWindowsTools.App.csproj" />
+    <Project Path="src/BaiWindowsTools.Contracts/BaiWindowsTools.Contracts.csproj" />
+    <Project Path="src/BaiWindowsTools.EngineHost/BaiWindowsTools.EngineHost.csproj" />
+  </Folder>
+  <Folder Name="/tests-dotnet/">
+    <Project Path="tests-dotnet/BaiWindowsTools.App.Tests/BaiWindowsTools.App.Tests.csproj" />
+    <Project Path="tests-dotnet/BaiWindowsTools.Contracts.Tests/BaiWindowsTools.Contracts.Tests.csproj" />
+    <Project Path="tests-dotnet/BaiWindowsTools.EngineHost.Tests/BaiWindowsTools.EngineHost.Tests.csproj" />
+  </Folder>
+</Solution>

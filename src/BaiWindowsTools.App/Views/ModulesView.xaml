@@ -1,0 +1,240 @@
+﻿<UserControl x:Class="BaiWindowsTools.App.Views.ModulesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DesignHeight="620" d:DesignWidth="1000">
+    <Grid Margin="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0">
+            <TextBlock Text="优化模块" Style="{StaticResource PageTitle}" />
+            <TextBlock Style="{StaticResource Caption}" Margin="0,4,0,0"
+                       Text="点模块卡片查看详情并在此应用。应用与回滚经提权执行服务完成，会弹一次 UAC；界面自身始终以普通权限运行。" />
+        </StackPanel>
+
+        <!--
+            第 1 行在两种状态间切换：网格态是过滤条，详情态是返回条。
+            两者占同一个位置，于是详情滚动时返回入口不会跟着滚走。
+        -->
+        <Border Grid.Row="1" Style="{StaticResource Card}" Margin="0,16,0,16" Padding="12"
+                Visibility="{Binding HasSelection, Converter={StaticResource InverseBooleanToVisibility}}">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <Grid Grid.Column="0">
+                    <TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" />
+                    <TextBlock Text="搜索模块 ID、名称或说明…" Margin="10,0,0,0" IsHitTestVisible="False"
+                               VerticalAlignment="Center" Style="{StaticResource Caption}"
+                               Visibility="{Binding SearchText, Converter={StaticResource NullOrEmptyToVisibility}}" />
+                </Grid>
+
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="12,0,0,0">
+                    <TextBlock Text="风险" Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                    <ComboBox ItemsSource="{Binding RiskFilters}" SelectedItem="{Binding SelectedRiskFilter}" Width="110" />
+                </StackPanel>
+
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Margin="12,0,0,0">
+                    <TextBlock Text="状态" Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                    <ComboBox ItemsSource="{Binding StatusFilters}" SelectedItem="{Binding SelectedStatusFilter}" Width="150" />
+                </StackPanel>
+
+                <TextBlock Grid.Column="3" Text="{Binding ResultSummary}" Style="{StaticResource Caption}"
+                           VerticalAlignment="Center" Margin="16,0,0,0" />
+            </Grid>
+        </Border>
+
+        <Border Grid.Row="1" Style="{StaticResource Card}" Margin="0,16,0,16" Padding="12"
+                Visibility="{Binding HasSelection, Converter={StaticResource BooleanToVisibility}}">
+            <StackPanel Orientation="Horizontal">
+                <Button Content="← 返回模块列表" Command="{Binding CloseDetailCommand}" MinWidth="0" />
+                <TextBlock Text="{Binding SelectedModule.Name}" VerticalAlignment="Center" Margin="16,0,0,0"
+                           TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+        </Border>
+
+        <!-- 左：分类筛选（两种状态都在，页面结构不变）｜右：卡片网格 ↔ 详情 -->
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="200" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0" Style="{StaticResource Panel}" Margin="0,0,12,0">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Top" Text="分类" Style="{StaticResource SectionHeader}" Margin="14,12,14,4" />
+                    <ListBox ItemsSource="{Binding Categories}" SelectedItem="{Binding SelectedCategory}"
+                             Style="{StaticResource PlainListBox}" Margin="6">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding Display}" TextWrapping="Wrap" />
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </DockPanel>
+            </Border>
+
+            <!-- 卡片网格：模块排成方队，列数随窗口宽度自动折行 -->
+            <Border Grid.Column="1" Style="{StaticResource Panel}" Padding="10"
+                    Visibility="{Binding HasSelection, Converter={StaticResource InverseBooleanToVisibility}}">
+                <Grid>
+                    <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" MaxWidth="360"
+                               TextAlignment="Center" HorizontalAlignment="Center" VerticalAlignment="Center"
+                               Text="没有符合条件的模块。可以清空搜索词，或把风险 / 状态筛选调回「全部」。"
+                               Visibility="{Binding HasNoModules, Converter={StaticResource BooleanToVisibility}}" />
+
+                    <ListBox ItemsSource="{Binding Modules}" SelectedItem="{Binding SelectedModule, Mode=TwoWay}"
+                             Style="{StaticResource CardGridListBox}">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <!--
+                                    卡片（方案 2 状态铺底）：编号不显示（用户要求，编号在悬停提示里），
+                                    第一行让给状态（左对齐、成列可扫读）+ 风险章 + 需重启图标，
+                                    第二行是名称。名称允许折两行。
+                                -->
+                                <StackPanel ToolTip="{Binding Id}">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0" Orientation="Horizontal">
+                                            <TextBlock Text="{Binding StatusGlyph}" Style="{StaticResource CardStatusGlyph}" />
+                                            <TextBlock Text="{Binding StatusText}" Style="{StaticResource CardStatusText}"
+                                                       TextWrapping="NoWrap" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                            <Border Style="{StaticResource RiskChip}" Margin="5,0,0,0">
+                                                <TextBlock Text="{Binding RiskBadgeText}" Style="{StaticResource RiskChipText}" />
+                                            </Border>
+                                            <!-- 需重启资源管理器：只放一个图标，写成文字会把第一行挤爆 -->
+                                            <TextBlock Text="&#xE72C;" FontFamily="{StaticResource IconFontFamily}"
+                                                       FontSize="11" Foreground="{DynamicResource TextMutedBrush}"
+                                                       VerticalAlignment="Center" Margin="5,0,0,0"
+                                                       ToolTip="改的是 Explorer 读取的值，需要重启资源管理器才生效"
+                                                       Visibility="{Binding Module.NeedsExplorerRestart, Converter={StaticResource BooleanToVisibility}}" />
+                                        </StackPanel>
+                                    </Grid>
+                                    <TextBlock Text="{Binding Name}" Margin="0,3,0,0"
+                                               TextWrapping="Wrap" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </Grid>
+            </Border>
+
+            <!-- 详情：点卡片后才出现，因此这里拿到的是全宽（约 690px，以前只有约 346px） -->
+            <Border Grid.Column="1" Style="{StaticResource Panel}"
+                    Visibility="{Binding HasSelection, Converter={StaticResource BooleanToVisibility}}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="18">
+                    <StackPanel DataContext="{Binding SelectedModule}">
+                        <!-- 属性行：分类 + 风险。风险等级上一轮被我换成卡片时弄丢了，这里补回来。 -->
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                            <Border Style="{StaticResource Badge}">
+                                <TextBlock Text="{Binding CategoryName}" Style="{StaticResource BadgeText}" />
+                            </Border>
+                            <Border Style="{StaticResource RiskChip}" Margin="0,0,6,4">
+                                <TextBlock Text="{Binding RiskBadgeText}" Style="{StaticResource RiskChipText}" />
+                            </Border>
+                        </StackPanel>
+
+                        <ItemsControl ItemsSource="{Binding Badges}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Style="{StaticResource Badge}">
+                                        <TextBlock Text="{Binding}" Style="{StaticResource BadgeText}" />
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <TextBlock Text="说明" Style="{StaticResource SectionHeader}" Margin="0,10,0,4" />
+                        <TextBlock Text="{Binding Description}" TextWrapping="Wrap" />
+
+                        <StackPanel Margin="0,12,0,0"
+                                    Visibility="{Binding HasConditions, Converter={StaticResource BooleanToVisibility}}">
+                            <TextBlock Text="版本条件" Style="{StaticResource SectionHeader}" Margin="0,0,0,4" />
+                            <TextBlock Text="{Binding ConditionsText}" TextWrapping="Wrap"
+                                       Foreground="{DynamicResource WarningBrush}" />
+                        </StackPanel>
+
+                        <TextBlock Text="执行状态" Style="{StaticResource SectionHeader}" Margin="0,14,0,4" />
+                        <TextBlock Text="{Binding ExecuteBlockedReason}" TextWrapping="Wrap"
+                                   Foreground="{DynamicResource WarningBrush}" />
+
+                        <!-- 主操作（写入系统）用实心强调色；回滚是还原动作，刻意不套主操作样式 -->
+                        <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                            <Button Content="应用 (Apply)" Style="{StaticResource PrimaryButton}" Margin="0,0,10,0"
+                                    IsEnabled="{Binding CanExecuteInteractive}"
+                                    Command="{Binding DataContext.ApplySelectedCommand,
+                                                      RelativeSource={RelativeSource AncestorType=Window}}" />
+                            <Button Content="回滚 (Rollback)"
+                                    IsEnabled="{Binding CanRollback}"
+                                    Command="{Binding DataContext.RollbackSelectedCommand,
+                                                      RelativeSource={RelativeSource AncestorType=Window}}" />
+                        </StackPanel>
+
+                        <TextBlock Style="{StaticResource Caption}" Margin="0,8,0,0" TextWrapping="Wrap"
+                                   Text="{Binding DataContext.Execution.StatusText,
+                                                  RelativeSource={RelativeSource AncestorType=Window}}" />
+
+                        <TextBlock Text="执行进度" Style="{StaticResource SectionHeader}" Margin="0,14,0,4"
+                                   Visibility="{Binding DataContext.Execution.HasProgressLog,
+                                                        RelativeSource={RelativeSource AncestorType=Window},
+                                                        Converter={StaticResource BooleanToVisibility}}" />
+                        <ItemsControl ItemsSource="{Binding DataContext.Execution.ProgressLog,
+                                                            RelativeSource={RelativeSource AncestorType=Window}}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock TextWrapping="Wrap" Margin="0,0,0,4" Style="{StaticResource Caption}">
+                                        <Run Text="{Binding TimeText, Mode=OneWay}" />
+                                        <Run Text=" " />
+                                        <Run Text="{Binding Text, Mode=OneWay}" />
+                                    </TextBlock>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <TextBlock Text="预检状态" Style="{StaticResource SectionHeader}" Margin="0,14,0,4" />
+                        <TextBlock Text="{Binding StatusText}" />
+
+                        <TextBlock Text="底层操作" Style="{StaticResource SectionHeader}" Margin="0,14,0,6" />
+                        <ItemsControl ItemsSource="{Binding Operations}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Style="{StaticResource LedgerInset}" Padding="10,8" Margin="0,0,0,6">
+                                        <StackPanel>
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Text="{Binding OperationId}" Style="{StaticResource MonoText}"
+                                                           FontWeight="SemiBold" Margin="0,0,10,0" />
+                                                <TextBlock Text="{Binding Type}" Style="{StaticResource Caption}" />
+                                            </StackPanel>
+                                            <TextBlock Text="{Binding Target}" Style="{StaticResource MonoCaption}"
+                                                       Margin="0,4,0,0" />
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

@@ -1,0 +1,127 @@
+﻿<UserControl x:Class="BaiWindowsTools.App.Views.CustomizeView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DesignHeight="620" d:DesignWidth="1000">
+    <UserControl.Resources>
+        <!--
+            一行设置项：左侧标题 + 说明（必要时补一句警示），右侧状态文字 + 控件。
+            控件形态由数据决定：设置项是开关（SwitchButton），工具类是按钮（RowActionButton）。
+            行本身刻意不可点、也没有 hover 高亮 —— 只有右侧控件能触发操作，
+            免得"看起来整行可点、点了却没反应"。
+        -->
+        <DataTemplate x:Key="SettingsRowTemplate">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <Grid Grid.Row="0" Margin="16,14">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0" Margin="0,0,16,0">
+                        <TextBlock Text="{Binding Name}" Style="{StaticResource SettingsRowTitle}" TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding Description}" Style="{StaticResource Caption}" Margin="0,2,0,0" />
+
+                        <!-- 补的那句：锁定 / 部分应用 / 需重启资源管理器才生效 -->
+                        <TextBlock Text="{Binding Note}" TextWrapping="Wrap" Margin="0,3,0,0"
+                                   Visibility="{Binding HasNote, Converter={StaticResource BooleanToVisibility}}">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock" BasedOn="{StaticResource Caption}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding NoteIsWarning}" Value="True">
+                                            <Setter Property="Foreground" Value="{DynamicResource WarningBrush}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding StatusText}" Style="{StaticResource Caption}"
+                                   VerticalAlignment="Center" Margin="0,0,10,0" />
+
+                        <!-- 设置项：开关 -->
+                        <Button Style="{StaticResource SwitchButton}"
+                                Command="{Binding RunCommand}"
+                                IsEnabled="{Binding CanRun}"
+                                Visibility="{Binding IsSwitch, Converter={StaticResource BooleanToVisibility}}" />
+
+                        <!-- 工具类：按钮（只读检查是「运行」，其余是「执行」/「回滚」） -->
+                        <Button Style="{StaticResource RowActionButton}"
+                                Content="{Binding ActionText}"
+                                Command="{Binding RunCommand}"
+                                IsEnabled="{Binding CanRun}"
+                                Visibility="{Binding ShowActionButton, Converter={StaticResource BooleanToVisibility}}" />
+                    </StackPanel>
+                </Grid>
+
+                <!-- 分隔线：组内最后一行不画，否则会和卡片底边叠成一条粗线 -->
+                <Border Grid.Row="1" Height="1" Background="{DynamicResource BorderBrush}"
+                        Visibility="{Binding ShowSeparator, Converter={StaticResource BooleanToVisibility}}" />
+            </Grid>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <Grid Margin="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0">
+            <TextBlock Text="系统自定义" Style="{StaticResource PageTitle}" />
+            <TextBlock Text="{Binding Summary}" Style="{StaticResource Caption}" Margin="0,4,0,0" />
+        </StackPanel>
+
+        <!-- 结果条：最近一次操作的结果，成功与失败都显示 -->
+        <Border Grid.Row="1" Style="{StaticResource LedgerInset}" Margin="0,14,0,0" Padding="12,10"
+                Visibility="{Binding HasStatus, Converter={StaticResource BooleanToVisibility}}">
+            <TextBlock Text="{Binding StatusText}" TextWrapping="Wrap">
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock">
+                        <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding StatusFailed}" Value="True">
+                                <Setter Property="Foreground" Value="{DynamicResource DangerBrush}" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
+        </Border>
+
+        <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" Margin="0,16,0,0"
+                      HorizontalScrollBarVisibility="Disabled">
+            <!-- 操作进行中禁用整块设置区，避免同时提交两次 -->
+            <StackPanel MaxWidth="760" HorizontalAlignment="Left"
+                        IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBoolean}}">
+                <ItemsControl ItemsSource="{Binding Groups}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel Margin="0,0,0,20">
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                                    <TextBlock Text="{Binding Glyph}" Style="{StaticResource SettingsGroupGlyph}" />
+                                    <TextBlock Text="{Binding Name}" Style="{StaticResource SettingsGroupTitle}" Margin="0" />
+                                </StackPanel>
+
+                                <Border Style="{StaticResource SettingsGroupCard}">
+                                    <ItemsControl ItemsSource="{Binding Rows}"
+                                                  ItemTemplate="{StaticResource SettingsRowTemplate}" />
+                                </Border>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

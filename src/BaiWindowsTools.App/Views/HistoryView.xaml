@@ -1,0 +1,177 @@
+﻿<UserControl x:Class="BaiWindowsTools.App.Views.HistoryView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DesignHeight="560" d:DesignWidth="900">
+    <UserControl.Resources>
+        <!-- 操作状态用颜色区分，但也要靠文字可读：颜色只是辅助，不单独承载信息。 -->
+        <Style x:Key="OperationStatusText" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="{StaticResource UiFontFamily}" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{DynamicResource SuccessBrush}" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsSkipped}" Value="True">
+                    <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsFailure}" Value="True">
+                    <Setter Property="Foreground" Value="{DynamicResource DangerBrush}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="OperationMetaText" TargetType="TextBlock" BasedOn="{StaticResource Caption}">
+            <Setter Property="Margin" Value="0,0,6,0" />
+        </Style>
+    </UserControl.Resources>
+
+    <Grid Margin="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0">
+            <TextBlock Text="历史与回滚" Style="{StaticResource PageTitle}" />
+            <TextBlock Text="{Binding InteractionNotice}" Style="{StaticResource Caption}" Margin="0,4,0,0" />
+        </StackPanel>
+
+        <Border Grid.Row="1" Style="{StaticResource Card}" Margin="0,16,0,16" Padding="12">
+            <StackPanel>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Text="{Binding Summary}" TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding FormatText}" Style="{StaticResource Caption}" Margin="0,6,0,0" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal">
+                        <Button Content="全选未还原" Command="{Binding SelectAllActiveCommand}" Margin="0,0,8,0" />
+                        <Button Content="取消选择" Command="{Binding ClearSelectionCommand}" Margin="0,0,8,0" />
+                        <Button Content="回滚选中项" Style="{StaticResource PrimaryButton}"
+                                Command="{Binding RollbackSelectedCommand}" />
+                    </StackPanel>
+                </Grid>
+
+                <TextBlock Text="{Binding SelectedCountText}" Style="{StaticResource Caption}" Margin="0,10,0,0" />
+                <TextBlock Text="{Binding StatusText}" Style="{StaticResource Caption}" Margin="0,6,0,0" TextWrapping="Wrap"
+                           Visibility="{Binding StatusText, Converter={StaticResource NotNullOrEmptyToVisibility}}" />
+
+                <StackPanel Margin="0,10,0,0"
+                            Visibility="{Binding HasProgressLog, Converter={StaticResource BooleanToVisibility}}">
+                    <TextBlock Text="回滚进度" Style="{StaticResource SectionHeader}" Margin="0,0,0,4" />
+                    <ItemsControl ItemsSource="{Binding ProgressLog}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock TextWrapping="Wrap" Style="{StaticResource Caption}" Margin="0,0,0,3">
+                                    <Run Text="{Binding TimeText, Mode=OneWay}" />
+                                    <Run Text=" " />
+                                    <Run Text="{Binding Text, Mode=OneWay}" />
+                                </TextBlock>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <Border Grid.Row="2" Style="{StaticResource Panel}">
+            <Grid>
+                <TextBlock Text="{Binding Summary}" Style="{StaticResource Caption}" TextWrapping="Wrap"
+                           MaxWidth="420" TextAlignment="Center"
+                           HorizontalAlignment="Center" VerticalAlignment="Center"
+                           Visibility="{Binding IsEmpty, Converter={StaticResource BooleanToVisibility}}" />
+
+                <ListView ItemsSource="{Binding Entries}" SelectedItem="{Binding SelectedEntry, Mode=TwoWay}"
+                          BorderThickness="0" Background="Transparent"
+                          ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                          Visibility="{Binding IsEmpty, Converter={StaticResource InverseBooleanToVisibility}}">
+                    <ListView.View>
+                        <GridView>
+                            <GridViewColumn Header="选择" Width="60">
+                                <GridViewColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay}" IsEnabled="{Binding CanRollback}"
+                                                  ToolTip="{Binding RollbackHint}" />
+                                    </DataTemplate>
+                                </GridViewColumn.CellTemplate>
+                            </GridViewColumn>
+                            <!-- 事务 ID 与时间用等宽：同一页里逐行比对时能对齐 -->
+                            <GridViewColumn Header="模块" Width="100">
+                                <GridViewColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding ModuleId}" Style="{StaticResource MonoText}" />
+                                    </DataTemplate>
+                                </GridViewColumn.CellTemplate>
+                            </GridViewColumn>
+                            <GridViewColumn Header="动作" Width="60" DisplayMemberBinding="{Binding ActionText}" />
+                            <GridViewColumn Header="状态" Width="100" DisplayMemberBinding="{Binding StateText}" />
+                            <GridViewColumn Header="时间" Width="150">
+                                <GridViewColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding TimestampText}" Style="{StaticResource MonoText}" />
+                                    </DataTemplate>
+                                </GridViewColumn.CellTemplate>
+                            </GridViewColumn>
+                            <GridViewColumn Header="操作数" Width="90" DisplayMemberBinding="{Binding OperationCountText}" />
+                            <GridViewColumn Header="异常" Width="80">
+                                <GridViewColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding FailureText}" Foreground="{DynamicResource DangerBrush}"
+                                                   Visibility="{Binding HasFailedOperations, Converter={StaticResource BooleanToVisibility}}" />
+                                    </DataTemplate>
+                                </GridViewColumn.CellTemplate>
+                            </GridViewColumn>
+                            <GridViewColumn Header="待还原" Width="80" DisplayMemberBinding="{Binding ActiveText}" />
+                        </GridView>
+                    </ListView.View>
+                </ListView>
+            </Grid>
+        </Border>
+
+        <!-- 事务明细：只读展示，回滚仍然通过上方的勾选完成。 -->
+        <Border Grid.Row="3" Style="{StaticResource Panel}" Margin="0,12,0,0">
+            <StackPanel>
+                <TextBlock Text="操作明细" Style="{StaticResource SectionHeader}" />
+                <TextBlock Text="{Binding DetailHint}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,6,0,0"
+                           Visibility="{Binding HasSelectedOperations, Converter={StaticResource InverseBooleanToVisibility}}" />
+
+                <StackPanel Visibility="{Binding HasSelectedOperations, Converter={StaticResource BooleanToVisibility}}">
+                    <TextBlock Text="{Binding SelectedDetailTitle}" TextWrapping="Wrap" Margin="0,6,0,0" />
+                    <ScrollViewer MaxHeight="200" VerticalScrollBarVisibility="Auto" Margin="0,4,0,0">
+                        <ItemsControl ItemsSource="{Binding SelectedOperations}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <!-- 一条操作一行，行间用发丝线分隔：这一块是本工具的账本正文 -->
+                                    <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1" Padding="0,6">
+                                        <StackPanel>
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Text="{Binding StatusText}" Style="{StaticResource OperationStatusText}" />
+                                                <TextBlock Text="·" Style="{StaticResource OperationMetaText}" Margin="6,0,6,0" />
+                                                <TextBlock Text="{Binding OperationIdText}" Style="{StaticResource MonoText}" Margin="0,0,8,0" />
+                                                <TextBlock Text="{Binding ProviderText}" Style="{StaticResource OperationMetaText}" />
+                                            </StackPanel>
+                                            <TextBlock Text="{Binding TargetText}" Style="{StaticResource MonoCaption}" Margin="0,3,0,0" />
+                                            <!-- 原值 → 新值：本工具的核心信息，用等宽让两侧数值可逐位比对 -->
+                                            <TextBlock Text="{Binding ChangeText}" Style="{StaticResource MonoText}" Margin="0,3,0,0"
+                                                       Visibility="{Binding HasChangeText, Converter={StaticResource BooleanToVisibility}}" />
+                                            <TextBlock Text="{Binding DetailText}" Style="{StaticResource Caption}"
+                                                       TextWrapping="Wrap" Margin="0,3,0,0"
+                                                       Visibility="{Binding HasDetailText, Converter={StaticResource BooleanToVisibility}}" />
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>

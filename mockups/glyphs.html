@@ -1,0 +1,17 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>MDL2 字形对照</title>
+<style>body{font-family:"Segoe UI","Microsoft YaHei UI";background:#fff;color:#14181D;padding:20px;font-size:13px}
+.g{font-family:"Segoe MDL2 Assets";font-size:20px;display:inline-block;width:28px;text-align:center;vertical-align:middle}
+table{border-collapse:collapse}td{border:1px solid #C9CED6;padding:6px 10px}
+code{font-family:Consolas,monospace;color:#565F6B}</style></head><body>
+<h1 style="font-size:18px">Segoe MDL2 字形对照（挑分组图标用）</h1>
+<table id="t"></table>
+<script>
+const C=[["E7C4","任务栏候选"],["E8B7","文件夹"],["E8FC","桌面候选1"],["E7F4","显示器"],["E8A1","桌面候选2"],
+["EA8F","通知"],["E765","键盘/输入"],["E7F8","游戏/显示"],["E713","设置"],["E90F","维护工具"],
+["E770","服务"],["E945","电源"],["E968","网络"],["E74D","应用"],["E790","外观"],["E7FC","显卡"],
+["E72E","锁"],["E7E8","开关候选"],["E8F1","开关候选2"],["E9E9","开关候选3"],["E9D9","检查"],["E74E","预设"],
+["E81C","历史"],["E80F","概览"],["E71D","全部模块"],["E8FD","清单"],["E74C","隐私"],["E99A","AI"],
+["E823","任务"],["E72B","返回"],["E708","月亮"],["E706","太阳"],["E72C","重启/同步"],["E73E","对勾"],
+["E7BA","警告三角"],["E738","横线"],["E895","同步文件夹"],["E777","刷新"],["E8BB","关闭"]]; 
+document.getElementById("t").innerHTML=C.map(([c,n])=>`<tr><td><span class="g">&#x${c};</span></td><td><code>${c}</code></td><td>${n}</td></tr>`).join("");
+</script></body></html>

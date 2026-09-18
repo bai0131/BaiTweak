@@ -1,0 +1,16 @@
+﻿<Application x:Class="BaiWindowsTools.App.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <!--
+                    调色板必须排在 Theme.xaml 前面：Theme.xaml 里的样式用 DynamicResource
+                    引颜色，运行时切主题就是整份替换这一项（见 Services/ThemeManager.cs）。
+                -->
+                <ResourceDictionary Source="Themes/Palette.Light.xaml" />
+                <ResourceDictionary Source="Themes/Theme.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

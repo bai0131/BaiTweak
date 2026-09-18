@@ -1,0 +1,94 @@
+﻿<UserControl x:Class="BaiWindowsTools.App.Views.ProfilesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DesignHeight="560" d:DesignWidth="900">
+    <Grid Margin="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Margin="0,0,0,16">
+            <TextBlock Text="配置预设" Style="{StaticResource PageTitle}" />
+            <TextBlock Text="{Binding Summary}" Style="{StaticResource Caption}" Margin="0,4,0,0" />
+        </StackPanel>
+
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="330" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0" Style="{StaticResource Panel}" Margin="0,0,12,0">
+                <ListBox ItemsSource="{Binding Profiles}" SelectedItem="{Binding SelectedProfile}"
+                         Style="{StaticResource PlainListBox}" Margin="6">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel>
+                                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
+                                    <TextBlock Text="{Binding Id, Mode=OneWay}" Style="{StaticResource MonoCaption}" />
+                                    <TextBlock Text="·" Style="{StaticResource Caption}" Margin="6,0,6,0" />
+                                    <TextBlock Style="{StaticResource Caption}">
+                                        <Run Text="{Binding ModuleCount, Mode=OneWay}" />
+                                        <Run Text="个模块" />
+                                    </TextBlock>
+                                </StackPanel>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </Border>
+
+            <Border Grid.Column="1" Style="{StaticResource Panel}">
+                <Grid>
+                    <TextBlock Text="请选择左侧预设查看包含的模块" Style="{StaticResource Caption}"
+                               HorizontalAlignment="Center" VerticalAlignment="Center"
+                               Visibility="{Binding HasSelection, Converter={StaticResource InverseBooleanToVisibility}}" />
+
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="18"
+                                  Visibility="{Binding HasSelection, Converter={StaticResource BooleanToVisibility}}">
+                        <StackPanel DataContext="{Binding SelectedProfile}">
+                            <TextBlock Text="{Binding Name}" Style="{StaticResource PageTitle}" FontSize="18" />
+                            <TextBlock Text="{Binding Description}" TextWrapping="Wrap" Margin="0,8,0,0" />
+
+                            <TextBlock Text="包含模块" Style="{StaticResource SectionHeader}" Margin="0,16,0,6" />
+                            <TextBlock Text="{Binding ModuleSummary}" TextWrapping="Wrap" />
+
+                            <TextBlock Text="{Binding MissingSummary}" TextWrapping="Wrap" Margin="0,12,0,0"
+                                       Foreground="{DynamicResource DangerBrush}"
+                                       Visibility="{Binding HasMissingModules, Converter={StaticResource BooleanToVisibility}}" />
+
+                            <!-- 一键应用：按钮的可用性与说明文字都由页面自己算（见 ProfilesViewModel.ApplyHint）。 -->
+                            <StackPanel Margin="0,18,0,0">
+                                <StackPanel Orientation="Horizontal">
+                                    <Button Content="应用此预设" Style="{StaticResource PrimaryButton}"
+                                            Command="{Binding DataContext.ApplyCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                            IsEnabled="{Binding DataContext.CanApply, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                                    <TextBlock Text="{Binding DataContext.ApplyHint, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                               Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="12,0,0,0"
+                                               VerticalAlignment="Center" MaxWidth="420" />
+                                </StackPanel>
+
+                                <!-- 结果区：会逐个点名被跳过的模块及原因，不要简化成「成功/失败」 -->
+                                <Border Style="{StaticResource LedgerInset}" Margin="0,12,0,0"
+                                        Visibility="{Binding DataContext.HasApplyStatus, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BooleanToVisibility}}">
+                                    <TextBlock Text="{Binding DataContext.ApplyStatus, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                               TextWrapping="Wrap" />
+                                </Border>
+                            </StackPanel>
+
+                            <Border Style="{StaticResource LedgerInset}" Margin="0,18,0,0">
+                                <TextBlock TextWrapping="Wrap" Style="{StaticResource Caption}"
+                                           Text="一键应用会一次提交上面列出的模块；高风险、交互式（需要选网卡/应用清单）与只读模块会被自动跳过，并在结果里逐个说明原因，不会被静默忽略。改动都写入回滚账本，可随时在「历史」页还原。" />
+                            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

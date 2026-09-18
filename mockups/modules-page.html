@@ -1,0 +1,573 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<title>BaiWindowsTools — 界面效果图（模块页打磨 v2）</title>
+<style>
+/* ============================================================================
+   这份 HTML 是「效果图」，不是程序本体。
+   颜色 / 字号 / 尺寸全部照抄 src/BaiWindowsTools.App/Themes/ 里的调色板与样式，
+   字体也用同一套（Segoe UI + Microsoft YaHei UI，等宽 Cascadia Mono / Consolas，
+   图标 Segoe MDL2 Assets），所以这里看到的效果与 WPF 里应当一致。
+   改界面之前先在这里定稿，避免「改 XAML → 打包 → 跑起来看」那种昂贵循环。
+   v2 修掉了 v1 实测出来的三个问题：状态行被卡片底边裁掉、图标字形没渲染、
+   左侧分类与网格是两层盒子套盒子。
+   ============================================================================ */
+
+:root {
+  --window: #F1F2F4; --surface: #FFFFFF; --muted: #F6F7F9; --inset: #EBEEF2;
+  --border: #C9CED6; --border-strong: #9AA3B0;
+  --text: #14181D; --text-2: #565F6B; --text-3: #757E8B;
+  --accent: #1F5FCC; --accent-soft: #E3EAF7; --accent-ink: #FFFFFF;
+  --success: #15683A; --warning: #8A5A00; --danger: #A82A1C;
+  --success-surface: #EBF5EE; --success-border: #A9CFB6;
+  --warning-surface: #FDF6E6; --warning-border: #E3C77A;
+  --danger-surface: #FCEDEB; --danger-border: #E0AFA6;
+}
+[data-theme="dark"] {
+  --window: #14171B; --surface: #1B1F24; --muted: #22272D; --inset: #2A3037;
+  --border: #3B434C; --border-strong: #5A646F;
+  --text: #E9ECF0; --text-2: #A6AFBA; --text-3: #858F9B;
+  --accent: #6C9BF0; --accent-soft: #24314A; --accent-ink: #0E1116;
+  --success: #5CC38A; --warning: #DCA83E; --danger: #EC7A6A;
+  /* 深色下的状态底色刻意比浅色下"重"一档：#1A2A21 这种跟 #1B1F24 的差只有十位数，
+     实测（效果图渲染出来看过）几乎看不出铺色。 */
+  --success-surface: #16341F; --success-border: #2E6440;
+  --warning-surface: #33290E; --warning-border: #6B5420;
+  --danger-surface: #3A1E19; --danger-border: #7A3A30;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; padding: 24px 24px 80px; background: var(--window); color: var(--text);
+       font-family: "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
+       font-size: 13px; line-height: 1.45; }
+.mono { font-family: "Cascadia Mono", Consolas, "Microsoft YaHei UI", monospace; font-size: 12px; }
+.mdl2 { font-family: "Segoe MDL2 Assets"; font-size: 12px; line-height: 1; }
+
+h1 { font-size: 20px; font-weight: 600; margin: 0 0 4px; }
+h2 { font-size: 14px; font-weight: 600; margin: 32px 0 10px; padding-bottom: 6px;
+     border-bottom: 1px solid var(--border); }
+h3 { font-size: 13px; font-weight: 600; margin: 20px 0 8px; color: var(--text-2); }
+p.note { color: var(--text-2); font-size: 12px; margin: 0 0 8px; max-width: 1040px; }
+p.note b { color: var(--text); }
+code { font-family: "Cascadia Mono", Consolas, monospace; font-size: 12px;
+       background: var(--muted); border: 1px solid var(--border); border-radius: 2px; padding: 0 4px; }
+
+.toolbar { position: sticky; top: 0; z-index: 50; display: flex; gap: 8px; align-items: center;
+           margin: -24px -24px 20px; padding: 10px 24px; background: var(--surface);
+           border-bottom: 1px solid var(--border); }
+.toolbar .spacer { flex: 1; }
+
+/* ===== 按钮 ===== */
+.btn { font: inherit; font-size: 13px; padding: 6px 14px; min-width: 88px;
+       background: var(--surface); color: var(--text); border: 1px solid var(--border-strong);
+       border-radius: 2px; cursor: pointer; display: inline-flex; align-items: center;
+       justify-content: center; gap: 6px; }
+.btn:hover { background: var(--muted); border-color: var(--accent); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+.btn.small { min-width: 0; padding: 5px 10px; }
+.btn:disabled { opacity: .45; cursor: default; }
+
+/* ===== 状态点 / 章 ===== */
+.dot { display: inline-block; width: 7px; height: 7px; border-radius: 1px; vertical-align: middle; }
+.st-applied { background: var(--success); }
+.st-partial { background: var(--warning); }
+.st-locked { background: var(--danger); }
+.st-notapplied { background: var(--border-strong); }
+
+.chip { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; line-height: 1;
+        padding: 3px 6px; border-radius: 2px; border: 1px solid var(--border);
+        background: var(--muted); color: var(--text-2); white-space: nowrap; }
+.chip.applied { background: var(--success-surface); border-color: var(--success-border); color: var(--success); }
+.chip.partial { background: var(--warning-surface); border-color: var(--warning-border); color: var(--warning); }
+.chip.locked  { background: var(--danger-surface);  border-color: var(--danger-border);  color: var(--danger); }
+.chip.risk-high   { background: var(--danger-surface);  border-color: var(--danger-border);  color: var(--danger); }
+.chip.risk-medium { background: var(--warning-surface); border-color: var(--warning-border); color: var(--warning); }
+.chip.risk-low    { background: var(--muted); border-color: var(--border); color: var(--text-2); }
+/* 卡片第一行里的风险章：再紧一点，给状态文字让出宽度 */
+.card .chip { padding: 3px 4px; }
+
+/* ===== 窗口外壳 ===== */
+.window { width: 1180px; background: var(--window); border: 1px solid var(--border-strong);
+          border-radius: 4px; overflow: hidden; }
+.titlebar { height: 30px; background: var(--surface); border-bottom: 1px solid var(--border);
+            display: flex; align-items: center; padding: 0 12px; font-size: 12px; color: var(--text-2); }
+.shell { display: flex; height: 690px; }
+.nav { width: 228px; flex: none; background: var(--surface); border-right: 1px solid var(--border);
+       display: flex; flex-direction: column; }
+.nav-head { padding: 18px 18px 0; display: flex; gap: 10px; align-items: center; }
+.brand { width: 26px; height: 26px; flex: none; border-radius: 3px; background: var(--accent);
+         color: var(--accent-ink); display: flex; align-items: center; justify-content: center; font-size: 13px; }
+.nav-title { font-size: 15px; font-weight: 600; }
+.nav-sub { font-size: 12px; color: var(--text-2); }
+.hairline { height: 1px; background: var(--border); }
+.nav-head + .hairline { margin: 14px 18px 8px; }
+.nav-list { padding: 0 6px; }
+.nav-item { display: flex; align-items: center; gap: 10px; padding: 9px 12px; margin: 1px 0;
+            border-radius: 2px; color: var(--text); cursor: pointer; }
+.nav-item .ico { font-family: "Segoe MDL2 Assets"; font-size: 14px; color: var(--text-2); width: 16px; }
+.nav-item:hover { background: var(--muted); }
+.nav-item.sel { background: var(--accent-soft); box-shadow: inset 3px 0 0 var(--accent); }
+.nav-item.sel .ico { color: var(--accent); }
+.nav-foot { margin-top: auto; padding: 10px 14px 14px 18px; display: flex; gap: 8px; align-items: flex-start; }
+.nav-foot .status { flex: 1; font-size: 12px; color: var(--text-2); }
+
+.page { flex: 1; padding: 24px; overflow: hidden; }
+.page-title { font-size: 20px; font-weight: 600; }
+.page-sub { font-size: 12px; color: var(--text-2); margin-top: 4px; }
+
+.bar { background: var(--surface); border: 1px solid var(--border); border-radius: 3px;
+       padding: 12px; margin: 16px 0; display: flex; gap: 12px; align-items: center; }
+.field { flex: 1; }
+.input { width: 100%; height: 30px; padding: 0 8px; font: inherit; font-size: 13px;
+         background: var(--surface); color: var(--text-3); border: 1px solid var(--border-strong);
+         border-radius: 2px; }
+.select { height: 30px; padding: 0 8px; font: inherit; font-size: 13px; min-width: 110px;
+          background: var(--surface); color: var(--text); border: 1px solid var(--border-strong);
+          border-radius: 2px; display: inline-flex; align-items: center; justify-content: space-between; gap: 10px; }
+.filter-label { font-size: 12px; color: var(--text-2); }
+
+/* 内容区：分类与网格在同一个面板里，用发丝线分开（v1 是两层盒子套盒子） */
+.content { display: flex; background: var(--surface); border: 1px solid var(--border);
+           border-radius: 3px; height: 470px; overflow: hidden; }
+.cats { width: 200px; flex: none; border-right: 1px solid var(--border); padding: 12px 0; overflow: hidden; }
+.cats h4 { font-size: 14px; font-weight: 600; margin: 0 14px 6px; }
+.cat { display: flex; align-items: center; gap: 8px; padding: 7px 8px; margin: 0 6px 1px;
+       border-radius: 2px; cursor: pointer; }
+.cat .ico { font-family: "Segoe MDL2 Assets"; font-size: 13px; color: var(--text-2); width: 16px; text-align: center; }
+.cat .n { flex: 1; }
+.cat .c { font-family: "Cascadia Mono", Consolas, monospace; font-size: 11px; color: var(--text-3); }
+.cat:hover { background: var(--muted); }
+.cat.sel { background: var(--accent-soft); box-shadow: inset 3px 0 0 var(--accent); }
+.cat.sel .ico { color: var(--accent); }
+.grid-wrap { flex: 1; padding: 10px; overflow: hidden; }
+.grid { display: flex; flex-wrap: wrap; gap: 8px; align-content: flex-start; }
+
+/* ===== 卡片：统一 2 行结构（ID+风险+状态 / 名称），高 80px ===== */
+.card { width: 205px; height: 88px; padding: 9px 10px; background: var(--surface);
+        border: 1px solid var(--border); border-radius: 3px; cursor: pointer;
+        display: flex; flex-direction: column; justify-content: center; overflow: hidden; }
+.card:hover { border-color: var(--accent); background: var(--muted); }
+.card .r1 { display: flex; align-items: center; gap: 5px; flex: none; }
+.card .r2 { display: flex; gap: 6px; margin-top: 3px; align-items: flex-start; min-height: 0; }
+.card .id { font-family: "Cascadia Mono", Consolas, monospace; font-size: 12px; font-weight: 600; flex: none; }
+.card .grow { flex: 1; min-width: 0; }
+.card .name { flex: 1; min-width: 0; font-size: 13.5px; overflow: hidden; }
+.card .exp { font-family: "Segoe MDL2 Assets"; font-size: 11px; color: var(--text-3); flex: none; }
+.card .st { font-size: 12px; font-weight: 600; white-space: nowrap; display: inline-flex;
+            align-items: center; gap: 4px; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.card .st .g { font-family: "Segoe MDL2 Assets"; font-size: 11px; }
+.card .st.applied { color: var(--success); }
+.card .st.partial { color: var(--warning); }
+.card .st.locked  { color: var(--danger); }
+.card .st.notapplied { color: var(--text-2); }
+
+/* 方案 1：中性卡 + 左侧 4px 状态色带 */
+.card.v1 { padding-left: 14px; position: relative; }
+.card.v1::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px;
+                   background: var(--border-strong); }
+.card.v1.s-applied::before { background: var(--success); }
+.card.v1.s-partial::before { background: var(--warning); }
+.card.v1.s-locked::before  { background: var(--danger); }
+
+/* 方案 2：非默认状态才铺底色 */
+.card.v2.s-applied { background: var(--success-surface); border-color: var(--success-border); }
+.card.v2.s-partial { background: var(--warning-surface); border-color: var(--warning-border); }
+.card.v2.s-locked  { background: var(--danger-surface);  border-color: var(--danger-border); }
+.card.v2.s-applied:hover, .card.v2.s-partial:hover, .card.v2.s-locked:hover { border-color: var(--accent); }
+
+/* 方案 3：图标块 + 大名称，卡片更高 */
+.card.v3 { height: 106px; flex-direction: row; gap: 10px; }
+.card.v3 .tile { width: 34px; height: 34px; flex: none; border-radius: 2px; display: flex;
+                 align-items: center; justify-content: center; font-size: 15px;
+                 border: 1px solid var(--border); background: var(--muted); color: var(--text-3); }
+.card.v3 .tile .g { font-family: "Segoe MDL2 Assets"; }
+.card.v3.s-applied .tile { background: var(--success-surface); border-color: var(--success-border); color: var(--success); }
+.card.v3.s-partial .tile { background: var(--warning-surface); border-color: var(--warning-border); color: var(--warning); }
+.card.v3.s-locked  .tile { background: var(--danger-surface);  border-color: var(--danger-border);  color: var(--danger); }
+.card.v3 .name { font-size: 14px; font-weight: 600; margin-top: 4px; }
+.card.v3 .st { margin-top: 3px; }
+
+/* ===== 详情 ===== */
+.detail-head { display: flex; align-items: center; gap: 10px; padding: 12px; border-bottom: 1px solid var(--border); }
+.detail-scroll { padding: 18px; overflow: hidden; }
+.sec { font-size: 14px; font-weight: 600; margin: 16px 0 6px; }
+.sec:first-child { margin-top: 0; }
+.rule { height: 1px; background: var(--border); margin: 0 0 8px; }
+.inset { background: var(--muted); border: 1px solid var(--border); border-radius: 2px; padding: 10px 12px; }
+.kv { display: grid; grid-template-columns: 140px 1fr; row-gap: 8px; font-size: 12px; }
+.kv .k { color: var(--text-2); }
+
+table.spec { border-collapse: collapse; margin: 10px 0 0; width: 100%; max-width: 1040px; }
+table.spec th, table.spec td { border: 1px solid var(--border); padding: 7px 10px; font-size: 12px;
+                               text-align: left; vertical-align: top; }
+table.spec th { background: var(--muted); font-weight: 600; color: var(--text-2); }
+.sample { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.legend { display: flex; gap: 18px; flex-wrap: wrap; font-size: 12px; color: var(--text-2); margin-top: 10px; }
+.warnbox { background: var(--danger-surface); border: 1px solid var(--danger-border); color: var(--danger);
+           border-radius: 2px; padding: 10px 12px; }
+.fixed { color: var(--success); font-weight: 600; }
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <b>主题：</b>
+  <button class="btn small" onclick="setTheme('light')">浅色</button>
+  <button class="btn small" onclick="setTheme('dark')">深色</button>
+  <span class="spacer"></span>
+  <span class="filter-label">效果图，不是程序。颜色与尺寸照抄 WPF 的调色板与样式。</span>
+</div>
+
+<h1>模块页打磨效果图 v2</h1>
+<p class="note">
+  针对你说的三点：<b>「已应用」在卡片上不明显</b>、<b>风险等级不见了</b>（这是我上一轮的回归——风险现在确实在模块页上完全消失了，只残留在预检页）、<b>整体与部件都需要打磨</b>。
+  下面给三套卡片方案 + 完整页面 + 部件样板。<b>先在这里定稿，再动 XAML。</b>
+</p>
+<p class="note">
+  <b>v1 实测后修掉的三个问题</b>（我把这份页面渲染出来自己看过一遍）：
+  ① 方案 2 原来把状态放在第三行，<b>状态文字被卡片底边裁掉了</b>——已改成两行结构，状态回到第一行；
+  ② 图标字形没渲染成方块（等宽/图标字体没套上）；
+  ③ 左侧分类与网格原来是两层盒子套盒子，已合并成一个面板、用发丝线分隔。
+</p>
+
+<h2>零、本轮改动：卡片上去掉了模块编号</h2>
+<p class="note">
+  按你的要求，卡片上不再出现 <code>SVC-04</code> 这类编号。<b>名称独占第二行</b>，编号只在鼠标悬停的提示里。
+  核对过：目录里 101 个模块的<b>名称全部唯一（0 重名）</b>，所以名称足以识别。
+  <b>但有一处必须保留</b>——「历史与回滚」页：那里的每一行就是账本记录，编号是与账本对号的唯一依据
+  （也是命令行 <code>--engine-cycle &lt;编号&gt;</code> 的参数）。这一页去掉编号会让账本没法追溯，所以我在效果图里没动它。
+  详情页顶部我也去掉了编号，但把「模块编号」放进了属性行——要不要连那里一起去掉，见第五节问题 10。
+</p>
+
+<h2>一、卡片方案对比（同样 6 个真实模块，排成 3 列）</h2>
+<p class="note">
+  三套方案卡片宽度与列数完全相同（205×88，3 列），只有方案 3 多了图标块而变高（106px，一屏少一排）。<b>高度 88 是量出来的</b>：80 的时候塞不下，名称被压扁裁掉。<b>行序也调了</b>——第一行让给状态（左对齐、成列可扫读），ID 与名称下移到第二行：原来 ID+风险+状态挤在一行，最长的状态（「可用（有警告）」）会把 ID 挤成两行。
+  数据取自真实目录：<code>SVC-04</code> 已应用、<code>REG-01</code> 部分应用、<code>NET-02</code> 已锁定、其余未应用。
+  <b>注意最后一行我特意放了一张状态文字最长的卡（「当前系统不支持」）</b>，用来验证第一行会不会被挤爆。
+</p>
+
+<h3>方案 1 ｜ 状态色带（改动最小：左侧 4px 竖条标状态，卡片本身保持中性）</h3>
+<div class="grid-wrap" style="width: 700px; border: 1px solid var(--border); border-radius: 3px; background: var(--surface);">
+  <div class="grid" id="grid-v1"></div>
+</div>
+
+<h3>方案 2 ｜ 状态铺底（推荐：非默认状态才铺底色，一屏里颜色少而准）</h3>
+<p class="note">
+  规则：<b>未应用 / 未知 = 中性卡（不铺色）</b>，只有 已应用 / 部分应用 / 已锁定 才铺状态淡底 + 状态色描边。
+  这样扫一眼就知道「哪些已经动过了、哪些还没」，而不会整屏花掉。
+</p>
+<div class="grid-wrap" style="width: 700px; border: 1px solid var(--border); border-radius: 3px; background: var(--surface);">
+  <div class="grid" id="grid-v2"></div>
+</div>
+
+<h3>方案 3 ｜ 状态图标块 + 大名称（最「有设计感」，但卡片变高、一屏少一排）</h3>
+<div class="grid-wrap" style="width: 700px; border: 1px solid var(--border); border-radius: 3px; background: var(--surface);">
+  <div class="grid" id="grid-v3"></div>
+</div>
+
+<div class="legend">
+  <span><span class="dot st-applied"></span>已应用</span>
+  <span><span class="dot st-partial"></span>部分应用（需要你留意）</span>
+  <span><span class="dot st-locked"></span>已锁定（引擎按设计拒绝执行）</span>
+  <span><span class="dot st-notapplied"></span>未应用</span>
+  <span>风险章：低 = 中性 ／ 中 = 琥珀 ／ 高 = 红</span>
+</div>
+
+<h2>二、完整页面（网格态）— 方案 2 + 分类与网格合并为一个面板</h2>
+<p class="note">
+  顺带做的整体打磨：左侧分类加了 <b>Segoe MDL2 图标</b>（现在纯文字，长列表读起来累）、计数改成等宽小字；
+  <b>分类栏与卡片网格合并成一个面板</b>，用发丝线分隔，少一层盒子套盒子；导航顶部加了小方块标识。
+</p>
+
+<div class="window">
+  <div class="titlebar">BaiWindowsTools 系统优化工具箱</div>
+  <div class="shell">
+    <div class="nav">
+      <div class="nav-head">
+        <div class="brand"><span class="mdl2" style="font-size:13px">&#xE713;</span></div>
+        <div>
+          <div class="nav-title">BaiWindowsTools</div>
+          <div class="nav-sub">系统优化工具箱</div>
+        </div>
+      </div>
+      <div class="hairline"></div>
+      <div class="nav-list" id="nav-list"></div>
+      <div class="nav-foot">
+        <div class="status"><span class="dot st-applied"></span>已连接引擎（实时状态）</div>
+        <button class="btn small" title="切换到深色主题"><span class="mdl2">&#xE708;</span></button>
+      </div>
+    </div>
+    <div class="page">
+      <div class="page-title">优化模块</div>
+      <div class="page-sub">点模块卡片查看详情并在此应用。应用与回滚经提权执行服务完成，会弹一次 UAC；界面自身始终以普通权限运行。</div>
+      <div class="bar">
+        <div class="field"><input class="input" value="搜索模块 ID、名称或说明…" readonly></div>
+        <span class="filter-label">风险</span>
+        <span class="select">全部<span class="mdl2" style="font-size:9px">&#xE70D;</span></span>
+        <span class="filter-label">状态</span>
+        <span class="select" style="min-width:150px">全部<span class="mdl2" style="font-size:9px">&#xE70D;</span></span>
+        <span class="filter-label">显示 101 / 101 个模块</span>
+      </div>
+      <div class="content">
+        <div class="cats" id="cats"></div>
+        <div class="grid-wrap"><div class="grid" id="grid-full"></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<h2>三、完整页面（详情态）— 风险补回来了，状态更醒目，编号也去掉了</h2>
+<p class="note">
+  详情顶部原来左边一个等宽编号（<code>NET-02</code>）、右边名称，现在只留名称。
+  底部「底层操作」里仍然能看到 <code>NET-02.op01</code> 这种操作编号 —— 那是账本里的真实标识符，
+  属于技术细节区，我建议保留（去掉的话，出问题时没法把界面上的操作和账本里的记录对上）。
+</p>
+<p class="note">
+  详情顶部现在是一条<b>属性行</b>：分类 / 风险 / 状态三个章，风险与状态都用颜色标出来。
+  原来的「执行状态」那段琥珀色长句<b>拆成两段</b>：真正的限制条件（锁定、需要选对象）才用警示色，普通说明用中性色 ——
+  现在每个模块都顶着一句琥珀色长句，等于没有重点。
+</p>
+
+<div class="window">
+  <div class="titlebar">BaiWindowsTools 系统优化工具箱</div>
+  <div class="shell">
+    <div class="nav">
+      <div class="nav-head">
+        <div class="brand"><span class="mdl2" style="font-size:13px">&#xE713;</span></div>
+        <div>
+          <div class="nav-title">BaiWindowsTools</div>
+          <div class="nav-sub">系统优化工具箱</div>
+        </div>
+      </div>
+      <div class="hairline"></div>
+      <div class="nav-list" id="nav-list2"></div>
+      <div class="nav-foot">
+        <div class="status"><span class="dot st-applied"></span>已连接引擎（实时状态）</div>
+        <button class="btn small"><span class="mdl2">&#xE708;</span></button>
+      </div>
+    </div>
+    <div class="page">
+      <div class="page-title">优化模块</div>
+      <div class="page-sub">点模块卡片查看详情并在此应用。应用与回滚经提权执行服务完成，会弹一次 UAC；界面自身始终以普通权限运行。</div>
+      <div class="bar">
+        <button class="btn small"><span class="mdl2">&#xE72B;</span> 返回模块列表</button>
+        <span>Winsock 重置（因不可逆已锁定）</span>
+      </div>
+      <div class="content">
+        <div class="cats" id="cats2"></div>
+        <div class="grid-wrap" style="padding:0">
+          <div class="detail-scroll">
+            <div class="sample">
+              <span class="chip">分类：网络微调</span>
+              <span class="chip risk-high">高风险</span>
+              <span class="chip locked"><span class="mdl2">&#xE72E;</span> 已锁定</span>
+            </div>
+            <div class="sec">说明</div>
+            <div class="rule"></div>
+            <div>重置 Winsock 目录与 TCP/IP 栈。该操作不可逆（无法还原原始套接字状态），因此引擎按设计锁定该模块。</div>
+
+            <div class="sec">执行状态</div>
+            <div class="rule"></div>
+            <div class="warnbox">该功能无法保证完全可逆，执行引擎按设计拒绝运行。</div>
+            <div class="sample" style="margin-top:12px">
+              <button class="btn primary" disabled>应用 (Apply)</button>
+              <button class="btn" disabled>回滚 (Rollback)</button>
+              <span class="filter-label">按钮不可用：该模块被目录锁定</span>
+            </div>
+
+            <div class="sec">底层操作</div>
+            <div class="rule"></div>
+            <div class="inset">
+              <div class="sample" style="gap:8px"><span class="mono" style="font-weight:600">NET-02.op01</span><span class="filter-label">netsh</span></div>
+              <div class="mono" style="color:var(--text-2); margin-top:4px">netsh winsock reset</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<h2>四、部件样板（把「部件 UI 也需要打磨」逐项定下来）</h2>
+
+<h3>按钮层级</h3>
+<div class="sample">
+  <button class="btn primary">应用 (Apply)</button>
+  <button class="btn">回滚 (Rollback)</button>
+  <button class="btn">取消</button>
+  <button class="btn" disabled>禁用状态</button>
+  <span class="filter-label">主操作只给「写入系统」的动作；回滚是还原动作，刻意不用主操作样式</span>
+</div>
+
+<h3>状态章（4 种）— 每种的图标与颜色</h3>
+<div class="sample">
+  <span class="chip applied"><span class="mdl2">&#xE73E;</span> 已应用</span>
+  <span class="chip partial"><span class="mdl2">&#xE7BA;</span> 部分应用</span>
+  <span class="chip locked"><span class="mdl2">&#xE72E;</span> 已锁定</span>
+  <span class="chip"><span class="mdl2">&#xE738;</span> 未应用</span>
+  <span class="filter-label">颜色只是辅助，图标与文字承担含义（色觉异常下仍可读）</span>
+</div>
+
+<h3>风险章（3 级）</h3>
+<div class="sample">
+  <span class="chip risk-low">低风险</span>
+  <span class="chip risk-medium">中风险</span>
+  <span class="chip risk-high">高风险</span>
+  <span class="filter-label">高风险用红底红字，是为了在 101 个模块里一眼找到「别乱点」的那几个（全目录只有 7 个）</span>
+</div>
+
+<h3>其他徽标</h3>
+<div class="sample">
+  <span class="chip"><span class="mdl2">&#xE72C;</span> 需重启资源管理器</span>
+  <span class="chip">有版本条件</span>
+  <span class="chip">需二次确认</span>
+  <span class="chip">只读</span>
+  <span class="chip">有未回滚记录</span>
+</div>
+
+<h3>输入与选择</h3>
+<div class="sample">
+  <span class="select" style="min-width:160px">全部<span class="mdl2" style="font-size:9px">&#xE70D;</span></span>
+  <input class="input" style="width:240px" value="搜索模块 ID、名称或说明…" readonly>
+  <label style="display:flex; align-items:center; gap:8px"><input type="checkbox" checked> 已勾选</label>
+  <label style="display:flex; align-items:center; gap:8px"><input type="checkbox"> 未勾选</label>
+  <span class="filter-label">（复选框这里是浏览器原生样式；程序里是自绘的方框 + 勾）</span>
+</div>
+
+<h3>分区标题 + 发丝线（现在只是加粗文字，下面加一条线才像台账）</h3>
+<div style="max-width:520px">
+  <div class="sec">引擎实时状态（只读）</div>
+  <div class="rule"></div>
+  <div class="kv">
+    <span class="k">引擎版本</span><span class="mono">2.0.0</span>
+    <span class="k">系统还原点</span><span>已创建（2026-09-17 21:04）</span>
+    <span class="k">未还原变更</span><span class="mono">1</span>
+    <span class="k">需要恢复</span><span class="mono">4</span>
+  </div>
+</div>
+
+<h2>五、实测发现：卡片宽度要在实现时重调一次</h2>
+<p class="note">
+  把左侧分类与网格<b>合并成一个面板</b>之后，网格可用宽度会比现在宽约 30px（现在分类是独立带边框的一栏，还占 12px 外边距）。
+  现在卡片定宽 205px：<b>实现之后要重新量一次</b>，如果余量超过 30px 就调到约 215px 让整行填满，
+  否则右边会空出一条。程序里有 <code>[cards]</code> 探针直接量 <code>columns / maxX / panelWidth</code>，
+  以那条探针为准，不要凭感觉调宽度。
+</p>
+
+<h2>六、需要你回答的问题</h2>
+<table class="spec">
+  <tr><th style="width:32px">#</th><th style="width:280px">问题</th><th>我的建议</th></tr>
+  <tr><td>1</td><td>卡片用哪个方案？</td><td><b>方案 2（状态铺底）</b>。最直接解决「已应用不明显」，而且复用调色板里已有的状态底色（现在只用在提示框上），不新增颜色通道。方案 3 好看但卡片高 25%、一屏少一排。</td></tr>
+  <tr><td>2</td><td>卡片要不要显示风险？</td><td><b>要</b>。低 = 中性小章，中 = 琥珀，高 = 红。全目录高风险只有 7 个，红章能让人一眼避开。<b>文案从「低」改成「低风险」</b>——只写一个字没有上下文看不懂，实测第一行仍放得下。</td></tr>
+  <tr><td>3</td><td>「需重启资源管理器」怎么显示？</td><td>放在第一行最右，<b>只一个图标</b>（12px，不占字宽），鼠标悬停有说明。它是 22 个模块的共性标记，写成文字会把第一行挤爆。</td></tr>
+  <tr><td>4</td><td>已锁定的红色会不会太刺眼？</td><td>可以改成中性灰 + 锁图标。但红色有信息量：它表示「这个模块你按不动」，全目录只有 2 个。</td></tr>
+  <tr><td>5</td><td>左侧分类加图标吗？</td><td><b>建议加</b>。12 个分类纯文字读起来累，图标能当视觉锚点。</td></tr>
+  <tr><td>6</td><td>分类栏与网格合并成一个面板？</td><td><b>建议合并</b>。现在是两层边框套着，合并后用一条发丝线分隔，界面会干净一档。</td></tr>
+  <tr><td>7</td><td>分区标题下面加发丝线吗？</td><td><b>建议加</b>。现在整页都是「加粗小字 + 空白」，加了线才有台账的骨架。</td></tr>
+  <tr><td>8</td><td>卡片尺寸 / 列数要不要动？</td><td>高度要从 80 提到 <b>88</b>（量出来的：80 塞不下「ID+风险+状态」再加两行名称），列数仍是 3 列。宽度不动。</td></tr>
+  <tr><td>10</td><td>详情底部「底层操作」里的 <code>NET-02.op01</code> 要不要也去掉？</td><td>卡片与详情顶部<b>都已经去掉编号了</b>。但这一处我建议保留：它是账本里的真实操作标识符，属于技术细节区；去掉之后出问题没法对号。</td></tr>
+  <tr><td>11</td><td>「历史与回滚」页的模块编号呢？</td><td><b>强烈建议保留</b>。那一页的每一行就是账本记录，编号是唯一能对号的东西；去掉之后「哪条记录对应哪个模块」就无从查起，而这个工具的核心承诺正是可回滚、可追溯。</td></tr>
+  <tr><td>9</td><td>整体还想再往前走一步吗？</td><td>可以，但那是<b>另一轮</b>：需要先定方向（例如更紧凑的信息密度 / 更强的页头层次 / 给分类配专属图标）。这一轮先把卡片语言与风险定死。</td></tr>
+</table>
+
+<script>
+/* ===== 真实目录数据（config/modules.json + 实测状态）===== */
+const MODULES = [
+  { id: "SVC-04", name: "Xbox 平台服务降级",              st: "applied",    stText: "已应用",   risk: "low",    explorer: false },
+  { id: "SVC-05", name: "远程管理服务禁用",                st: "applied",    stText: "已应用",   risk: "medium", explorer: false },
+  { id: "REG-01", name: "遥测与诊断数据收集关闭",          st: "partial",    stText: "部分应用", risk: "low",    explorer: false },
+  { id: "NET-02", name: "Winsock 重置（因不可逆已锁定）",   st: "locked",     stText: "已锁定",   risk: "high",   explorer: false },
+  { id: "UI-18",  name: "Win11 经典右键菜单",              st: "notapplied", stText: "未应用",   risk: "low",    explorer: true  },
+  { id: "REG-12", name: "NTFS 微调 (8.3 短名 / LastAccess)", st: "notapplied", stText: "未应用", risk: "high",   explorer: false },
+];
+const ALL_MODULES = [
+  ...MODULES,
+  { id: "UI-01",  name: "任务栏图标左对齐",                st: "notapplied", stText: "未应用",   risk: "low",    explorer: true  },
+  { id: "UI-11",  name: "显示隐藏文件",                    st: "notapplied", stText: "未应用",   risk: "low",    explorer: true  },
+  { id: "PWR-01", name: "切换高性能电源计划",              st: "notapplied", stText: "未应用",   risk: "medium", explorer: false },
+  { id: "MNT-03", name: "临时文件清理（因不可逆已锁定）",   st: "locked",     stText: "已锁定",   risk: "high",   explorer: false },
+  { id: "TSK-05", name: "DiskDiagnostic 诊断任务禁用",     st: "applied",    stText: "已应用",   risk: "low",    explorer: false },
+  { id: "REG-02", name: "广告 ID 关闭",                    st: "partial",    stText: "部分应用", risk: "low",    explorer: false },
+];
+/* 这一条专门用来压测第一行：状态文字最长的那种 */
+const LONG_STATUS = [
+  { id: "SEC-01", name: "系统不支持时跳过该加固项",        st: "notapplied", stText: "当前系统不支持", risk: "medium", explorer: false },
+  { id: "SEC-02", name: "配置阻塞示例",                    st: "notapplied", stText: "配置阻塞",       risk: "medium", explorer: false },
+  { id: "SEC-03", name: "可用但有警告示例",                st: "partial",    stText: "可用（有警告）", risk: "low",    explorer: true  },
+];
+const CATEGORIES = [
+  ["全部模块", 101, "\uE8FD"], ["注册表 / 隐私策略", 15, "\uE74C"], ["安全加固", 3, "\uE72E"],
+  ["AI / Copilot / Recall", 7, "\uE99A"], ["系统服务", 9, "\uE770"], ["计划任务", 6, "\uE823"],
+  ["电源与硬件", 9, "\uE945"], ["网络微调", 3, "\uE968"], ["应用精简", 3, "\uE74D"],
+  ["维护与修复", 4, "\uE90F"], ["界面与外观", 27, "\uE790"], ["游戏与显卡", 7, "\uE7FC"],
+  ["系统功能", 8, "\uE713"],
+];
+const NAV = [
+  ["概览", "\uE80F"], ["优化模块", "\uE71D"], ["配置预设", "\uE74E"],
+  ["历史与回滚", "\uE81C"], ["兼容性预检", "\uE9D9"], ["日志与设置", "\uE713"],
+];
+const ST_GLYPH = { applied: "\uE73E", partial: "\uE7BA", locked: "\uE72E", notapplied: "\uE738" };
+/* 卡片上原来只写「低/中/高」，没有上下文看不懂；写成「低风险」自解释，且实测第一行仍放得下 */
+const RISK_TEXT = { low: "低风险", medium: "中风险", high: "高风险" };
+const RISK_CLASS = { low: "risk-low", medium: "risk-medium", high: "risk-high" };
+
+function riskChip(risk) { return `<span class="chip ${RISK_CLASS[risk]}">${RISK_TEXT[risk]}</span>`; }
+
+/* 第一行：状态（左，图标 + 文字 + 状态色）| 风险章 | 需重启图标
+   第二行：ID（等宽）+ 名称（可折两行）
+   行序刻意让状态优先：状态是最该一眼看到的信息，而且左对齐后 101 张卡的状态能成列扫读。 */
+function rowStatus(m, withExplorer) {
+  return `<div class="r1">
+      <span class="st ${m.st}"><span class="g">${ST_GLYPH[m.st]}</span>${m.stText}</span>
+      <span class="grow"></span>
+      ${riskChip(m.risk)}
+      ${withExplorer && m.explorer ? `<span class="exp" title="改的是 Explorer 读取的值，需要重启资源管理器才生效">&#xE72C;</span>` : ""}
+    </div>`;
+}
+/* 卡片上不显示模块编号（用户要求）：编号只在悬停提示里，名称独占第二行。
+   目录里 101 个模块名称全部唯一（已核对，0 重名），所以名称足以识别。 */
+function rowIdent(m) {
+  return `<div class="r2"><span class="name">${m.name}</span></div>`;
+}
+function cardV1(m) {
+  return `<div class="card v1 s-${m.st}" title="${m.id} · ${m.name}">${rowStatus(m, false)}${rowIdent(m)}</div>`;
+}
+function cardV2(m) {
+  return `<div class="card v2 s-${m.st}" title="${m.id} · ${m.name}">${rowStatus(m, true)}${rowIdent(m)}</div>`;
+}
+function cardV3(m) {
+  return `<div class="card v3 s-${m.st}" title="${m.id} · ${m.name}">
+    <div class="tile"><span class="g">${ST_GLYPH[m.st]}</span></div>
+    <div style="min-width:0; flex:1; display:flex; flex-direction:column">
+      <div class="r1"><span class="st ${m.st}"><span class="g">${ST_GLYPH[m.st]}</span>${m.stText}</span>
+        <span class="grow"></span>${riskChip(m.risk)}${m.explorer ? `<span class="exp">&#xE72C;</span>` : ""}</div>
+      <div class="r2"><span class="name">${m.name}</span></div>
+    </div>
+  </div>`;
+}
+function renderCats(sel) {
+  return CATEGORIES.map(([n, c, g], i) =>
+    `<div class="cat${i === sel ? " sel" : ""}"><span class="ico">${g}</span><span class="n">${n}</span><span class="c">${c}</span></div>`
+  ).join("");
+}
+function renderNav() {
+  return NAV.map(([n, g], i) =>
+    `<div class="nav-item${i === 1 ? " sel" : ""}"><span class="ico">${g}</span><span>${n}</span></div>`
+  ).join("");
+}
+
+const compareSet = [...MODULES, ...LONG_STATUS];
+document.getElementById("grid-v1").innerHTML = compareSet.map(cardV1).join("");
+document.getElementById("grid-v2").innerHTML = compareSet.map(cardV2).join("");
+document.getElementById("grid-v3").innerHTML = compareSet.map(cardV3).join("");
+document.getElementById("grid-full").innerHTML = ALL_MODULES.map(cardV2).join("");
+document.getElementById("cats").innerHTML = renderCats(1);
+document.getElementById("cats2").innerHTML = renderCats(7);
+document.getElementById("nav-list").innerHTML = renderNav();
+document.getElementById("nav-list2").innerHTML = renderNav();
+
+function setTheme(t) { document.documentElement.setAttribute("data-theme", t); }
+</script>
+</body>
+</html>

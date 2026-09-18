@@ -1,0 +1,84 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!--
+        浅色调色板（工程台账风）。
+        规则：不透明、低饱和；层次靠 1px 线与明度台阶表达，不靠投影与渐变。
+        只放颜色与 Brush —— 尺寸、圆角、字体在 Theme.xaml 里，它们不随主题变化。
+        视图不要直接引用这里的 Color，一律引用 Brush（换主题时只替换本文件）。
+    -->
+
+    <!-- 表面：页面 / 面板 / 内嵌块，三级明度台阶 -->
+    <Color x:Key="WindowBackgroundColor">#FFF1F2F4</Color>
+    <Color x:Key="SurfaceColor">#FFFFFFFF</Color>
+    <Color x:Key="SurfaceMutedColor">#FFF6F7F9</Color>
+    <Color x:Key="SurfaceInsetColor">#FFEBEEF2</Color>
+
+    <!-- 线：发丝线（常规分隔）/ 强调线（表头、外框） -->
+    <Color x:Key="BorderColor">#FFC9CED6</Color>
+    <Color x:Key="BorderStrongColor">#FF9AA3B0</Color>
+
+    <!-- 文本：主 / 次 / 弱 -->
+    <Color x:Key="TextPrimaryColor">#FF14181D</Color>
+    <Color x:Key="TextSecondaryColor">#FF565F6B</Color>
+    <Color x:Key="TextMutedColor">#FF757E8B</Color>
+
+    <!-- 强调：交互与选中。AccentSoft 上必须仍能读清 TextPrimary，选中态因此不需要改字色 -->
+    <Color x:Key="AccentColor">#FF1F5FCC</Color>
+    <Color x:Key="AccentSoftColor">#FFE3EAF7</Color>
+    <Color x:Key="AccentInkColor">#FFFFFFFF</Color>
+
+    <!-- 语义状态：模块状态、失败提示、还原点告警。四者必须保持可区分，不能只看好不好看 -->
+    <Color x:Key="SuccessColor">#FF15683A</Color>
+    <Color x:Key="WarningColor">#FF8A5A00</Color>
+    <Color x:Key="DangerColor">#FFA82A1C</Color>
+
+    <!-- 状态底色：提示框与横幅用它，视图里不再出现硬编码色值 -->
+    <Color x:Key="SuccessSurfaceColor">#FFEBF5EE</Color>
+    <Color x:Key="SuccessBorderColor">#FFA9CFB6</Color>
+    <Color x:Key="WarningSurfaceColor">#FFFDF6E6</Color>
+    <Color x:Key="WarningBorderColor">#FFE3C77A</Color>
+    <Color x:Key="DangerSurfaceColor">#FFFCEDEB</Color>
+    <Color x:Key="DangerBorderColor">#FFE0AFA6</Color>
+
+    <!-- 滚动条滑块 -->
+    <Color x:Key="ScrollThumbColor">#FFB3BAC4</Color>
+
+    <!-- ===== Brush ===== -->
+    <SolidColorBrush x:Key="WindowBackgroundBrush" Color="{StaticResource WindowBackgroundColor}" />
+    <SolidColorBrush x:Key="SurfaceBrush" Color="{StaticResource SurfaceColor}" />
+    <SolidColorBrush x:Key="SurfaceMutedBrush" Color="{StaticResource SurfaceMutedColor}" />
+    <SolidColorBrush x:Key="SurfaceInsetBrush" Color="{StaticResource SurfaceInsetColor}" />
+    <SolidColorBrush x:Key="BorderBrush" Color="{StaticResource BorderColor}" />
+    <SolidColorBrush x:Key="BorderStrongBrush" Color="{StaticResource BorderStrongColor}" />
+    <SolidColorBrush x:Key="TextPrimaryBrush" Color="{StaticResource TextPrimaryColor}" />
+    <SolidColorBrush x:Key="TextSecondaryBrush" Color="{StaticResource TextSecondaryColor}" />
+    <SolidColorBrush x:Key="TextMutedBrush" Color="{StaticResource TextMutedColor}" />
+    <SolidColorBrush x:Key="AccentBrush" Color="{StaticResource AccentColor}" />
+    <SolidColorBrush x:Key="AccentSoftBrush" Color="{StaticResource AccentSoftColor}" />
+    <SolidColorBrush x:Key="AccentInkBrush" Color="{StaticResource AccentInkColor}" />
+    <SolidColorBrush x:Key="SuccessBrush" Color="{StaticResource SuccessColor}" />
+    <SolidColorBrush x:Key="WarningBrush" Color="{StaticResource WarningColor}" />
+    <SolidColorBrush x:Key="DangerBrush" Color="{StaticResource DangerColor}" />
+    <SolidColorBrush x:Key="SuccessSurfaceBrush" Color="{StaticResource SuccessSurfaceColor}" />
+    <SolidColorBrush x:Key="SuccessBorderBrush" Color="{StaticResource SuccessBorderColor}" />
+    <SolidColorBrush x:Key="WarningSurfaceBrush" Color="{StaticResource WarningSurfaceColor}" />
+    <SolidColorBrush x:Key="WarningBorderBrush" Color="{StaticResource WarningBorderColor}" />
+    <SolidColorBrush x:Key="DangerSurfaceBrush" Color="{StaticResource DangerSurfaceColor}" />
+    <SolidColorBrush x:Key="DangerBorderBrush" Color="{StaticResource DangerBorderColor}" />
+    <SolidColorBrush x:Key="ScrollThumbBrush" Color="{StaticResource ScrollThumbColor}" />
+
+    <!--
+        让 WPF 默认模板也跟随主题：文本框选区、默认选中态用的是 SystemColors，
+        不改这几个键的话，深色下选区会是浅蓝底 + 深色字。
+    -->
+    <SolidColorBrush x:Key="{x:Static SystemColors.HighlightBrushKey}" Color="{StaticResource AccentSoftColor}" />
+    <SolidColorBrush x:Key="{x:Static SystemColors.HighlightTextBrushKey}" Color="{StaticResource TextPrimaryColor}" />
+    <SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightBrushKey}" Color="{StaticResource AccentSoftColor}" />
+    <SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightTextBrushKey}" Color="{StaticResource TextPrimaryColor}" />
+    <SolidColorBrush x:Key="{x:Static SystemColors.WindowBrushKey}" Color="{StaticResource SurfaceColor}" />
+    <SolidColorBrush x:Key="{x:Static SystemColors.WindowTextBrushKey}" Color="{StaticResource TextPrimaryColor}" />
+    <SolidColorBrush x:Key="{x:Static SystemColors.ControlTextBrushKey}" Color="{StaticResource TextPrimaryColor}" />
+    <SolidColorBrush x:Key="{x:Static SystemColors.GrayTextBrushKey}" Color="{StaticResource TextSecondaryColor}" />
+
+</ResourceDictionary>

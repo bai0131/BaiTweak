@@ -1,0 +1,429 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://baiwindowstools.local/schemas/modules.schema.json",
+  "title": "BaiWindowsTools module catalog",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "catalogVersion", "categories", "modules"],
+  "properties": {
+    "schemaVersion": { "type": "integer", "const": 2 },
+    "catalogVersion": { "$ref": "#/$defs/catalogVersion" },
+    "categories": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/category" }
+    },
+    "modules": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/module" }
+    }
+  },
+  "$defs": {
+    "catalogVersion": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+    },
+    "categoryId": {
+      "type": "string",
+      "pattern": "^[A-Z]{2,3}$"
+    },
+    "moduleId": {
+      "type": "string",
+      "pattern": "^[A-Z]{2,3}-[0-9]{2}$"
+    },
+    "operationId": {
+      "type": "string",
+      "pattern": "^[A-Z]{2,3}-[0-9]{2}\\.op[0-9]{2}$"
+    },
+    "nonEmptyString": {
+      "type": "string",
+      "minLength": 1
+    },
+    "category": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "desc"],
+      "properties": {
+        "id": { "$ref": "#/$defs/categoryId" },
+        "name": { "$ref": "#/$defs/nonEmptyString" },
+        "desc": { "$ref": "#/$defs/nonEmptyString" }
+      }
+    },
+    "conditions": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "winMin": { "type": "string", "pattern": "^[0-9]+(?:\\.[0-9]+){1,3}$" },
+        "winMax": { "type": "string", "pattern": "^[0-9]+(?:\\.[0-9]+){1,3}$" },
+        "buildMin": { "type": "string", "pattern": "^[0-9]+(?:\\.[0-9]+){1,3}$" },
+        "service": {
+          "oneOf": [
+            { "$ref": "#/$defs/nonEmptyString" },
+            {
+              "type": "array",
+              "minItems": 1,
+              "items": { "$ref": "#/$defs/nonEmptyString" }
+            }
+          ]
+        }
+      },
+      "minProperties": 1
+    },
+    "module": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "category", "risk", "desc", "ops"],
+      "properties": {
+        "id": { "$ref": "#/$defs/moduleId" },
+        "name": { "$ref": "#/$defs/nonEmptyString" },
+        "category": { "$ref": "#/$defs/categoryId" },
+        "risk": { "type": "string", "enum": ["low", "medium", "high"] },
+        "desc": { "$ref": "#/$defs/nonEmptyString" },
+        "needConfirm": { "type": "boolean" },
+        "locked": { "type": "boolean" },
+        "readOnly": { "type": "boolean" },
+        "needsExplorerRestart": {
+          "description": "为真表示这个模块改的是 Explorer 读取的值（任务栏、桌面图标、右键菜单、资源管理器视图选项），因此要点「重启资源管理器」或重新登录才看得见效果。界面用它来解释“为什么点了应用却看不出变化”。声明为真时，模块说明里必须写明需要重启资源管理器（有测试守这条一致性）。",
+          "type": "boolean"
+        },
+        "conditions": { "$ref": "#/$defs/conditions" },
+        "ops": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/operation" }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": ["risk"],
+            "properties": {
+              "risk": { "const": "high" },
+              "locked": { "const": false }
+            }
+          },
+          "then": {
+            "required": ["needConfirm"],
+            "properties": { "needConfirm": { "const": true } }
+          }
+        },
+        {
+          "if": {
+            "required": ["locked"],
+            "properties": { "locked": { "const": true } }
+          },
+          "then": {
+            "properties": {
+              "ops": {
+                "items": {
+                  "properties": { "type": { "const": "locked" } }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "operationBase": {
+      "type": "object",
+      "required": ["type", "operationId"],
+      "properties": {
+        "type": { "$ref": "#/$defs/nonEmptyString" },
+        "operationId": { "$ref": "#/$defs/operationId" }
+      }
+    },
+    "operation": {
+      "oneOf": [
+        { "$ref": "#/$defs/registryOperation" },
+        { "$ref": "#/$defs/registryAppendOperation" },
+        { "$ref": "#/$defs/registryEachOperation" },
+        { "$ref": "#/$defs/serviceOperation" },
+        { "$ref": "#/$defs/taskOperation" },
+        { "$ref": "#/$defs/fsutilOperation" },
+        { "$ref": "#/$defs/powercfgOperation" },
+        { "$ref": "#/$defs/powerplanOperation" },
+        { "$ref": "#/$defs/dnsOperation" },
+        { "$ref": "#/$defs/appxBackgroundOperation" },
+        { "$ref": "#/$defs/restorePointOperation" },
+        { "$ref": "#/$defs/restartExplorerOperation" },
+        { "$ref": "#/$defs/commandOperation" },
+        { "$ref": "#/$defs/lockedOperation" }
+      ]
+    },
+    "registryOperation": {
+      "allOf": [
+        { "$ref": "#/$defs/operationBase" },
+        {
+          "type": "object",
+          "required": ["path", "name", "kind", "data"],
+          "properties": {
+            "type": { "const": "registry" },
+            "path": { "type": "string", "pattern": "^HK(?:LM|CU):\\\\" },
+            "name": {
+              "description": "注册表值名。写 (default) 表示该键的默认值（regedit 里的 (默认)，即无名值）：写入走 provider 的 (default) 伪名，读取与回滚删除走 .NET 的值名映射（删除默认值不能用 Remove-ItemProperty）。",
+              "$ref": "#/$defs/nonEmptyString"
+            },
+            "kind": { "type": "string", "enum": ["DWord", "QWord", "String", "ExpandString", "Binary"] },
+            "data": { "type": ["integer", "string"] },
+            "rollbackRemoveKey": {
+              "description": "可选。声明一个「本次操作新建、只为此功能存在」的键（例如经典右键菜单用的 CLSID 键）；回滚时若该键在 Apply 之前并不存在，就整个递归删除它。键原本就存在时不做任何删除。",
+              "type": "string",
+              "pattern": "^HK(?:LM|CU):\\\\"
+            }
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "registryAppendOperation": {
+      "allOf": [
+        { "$ref": "#/$defs/operationBase" },
+        {
+          "type": "object",
+          "required": ["path", "name", "items"],
+          "properties": {
+            "type": { "const": "registryAppend" },
+            "path": { "type": "string", "pattern": "^HK(?:LM|CU):\\\\" },
+            "name": { "$ref": "#/$defs/nonEmptyString" },
+            "items": {
+              "type": "array",
+              "minItems": 1,
+              "items": { "$ref": "#/$defs/nonEmptyString" }
+            }
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "registryValue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "kind", "data"],
+      "properties": {
+        "name": { "$ref": "#/$defs/nonEmptyString" },
+        "kind": { "type": "string", "enum": ["DWord", "QWord", "String", "ExpandString", "Binary"] },
+        "data": { "type": ["integer", "string"] }
+      }
+    },
+    "registryEachOperation": {
+      "allOf": [
+        { "$ref": "#/$defs/operationBase" },
+        {
+          "type": "object",
+          "required": ["root", "values"],
+          "properties": {
+            "type": { "const": "registryEach" },
+            "root": { "type": "string", "pattern": "^HK(?:LM|CU):\\\\" },
+            "values": {
+              "type": "array",
+              "minItems": 1,
+              "items": { "$ref": "#/$defs/registryValue" }
+            }
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "serviceOperation": {
+      "allOf": [
+        { "$ref": "#/$defs/operationBase" },
+        {
+          "type": "object",
+          "required": ["name", "startup", "stop"],
+          "properties": {
+            "type": { "const": "service" },
+            "name": { "$ref": "#/$defs/nonEmptyString" },
+            "startup": { "type": "string", "enum": ["Automatic", "Manual", "Disabled"] },
+            "stop": { "type": "boolean" },
+            "optional": { "type": "boolean" }
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "taskOperation": {
+      "allOf": [
+        { "$ref": "#/$defs/operationBase" },
+        {
+          "type": "object",
+          "required": ["path"],
+          "properties": {
+            "type": { "const": "task" },
+            "path": { "type": "string", "pattern": "^\\\\" },
+            "task": { "$ref": "#/$defs/nonEmptyString" },
+            "optional": { "type": "boolean" },
+            "optionalTasks": {
+              "description": "目录声明为「改不了就跳过」的任务名。Windows 会把部分任务的安全描述符设成管理员只有读取+执行（例如 Application Experience\\SdbinstMergeDbTask、WindowsAI\\Recall\\PolicyConfiguration），此时禁用必然失败。列在这里的任务若因权限不足无法修改，按跳过处理并把原因写进账本；若可以修改则照常禁用。未列出的任务失败仍然算失败。",
+              "type": "array",
+              "items": { "$ref": "#/$defs/nonEmptyString" },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "fsutilOperation": {
+      "allOf": [
+        { "$ref": "#/$defs/operationBase" },
+        {
+          "type": "object",
+          "required": ["name", "data"],
+          "properties": {
+            "type": { "const": "fsutil" },
+            "name": { "$ref": "#/$defs/nonEmptyString" },
+            "data": { "type": "integer" }
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "guid": {
+      "type": "string",
+      "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+    },
+    "powercfgOperation": {
+      "allOf": [
+        { "$ref": "#/$defs/operationBase" },
+        {
+          "type": "object",
+          "required": ["subgroup", "setting", "data", "rollbackData"],
+          "properties": {
+            "type": { "const": "powercfg" },
+            "subgroup": { "$ref": "#/$defs/guid" },
+            "setting": { "$ref": "#/$defs/guid" },
+            "data": { "type": "integer" },
+            "rollbackData": { "type": "integer" }
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "powerplanOperation": {
+      "allOf": [
+        { "$ref": "#/$defs/operationBase" },
+        {
+          "type": "object",
+          "required": ["target", "name"],
+          "properties": {
+            "type": { "const": "powerplan" },
+            "target": { "$ref": "#/$defs/nonEmptyString" },
+            "name": { "$ref": "#/$defs/nonEmptyString" },
+            "file": {
+              "description": "随工具分发的 .pow 文件名（位于 config/powerplans/）。声明后用 powercfg /import 把它导入到 target 指定的固定 GUID 再切换；回滚会删除本次导入的计划。target 必须是 GUID（不能是别名），否则回滚无法精确定位。",
+              "$ref": "#/$defs/nonEmptyString"
+            }
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "dnsProvider": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "servers"],
+      "properties": {
+        "name": { "$ref": "#/$defs/nonEmptyString" },
+        "servers": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "anyOf": [
+              { "format": "ipv4" },
+              { "format": "ipv6" }
+            ]
+          }
+        }
+      }
+    },
+    "dnsOperation": {
+      "allOf": [
+        { "$ref": "#/$defs/operationBase" },
+        {
+          "type": "object",
+          "required": ["interactive", "providers"],
+          "properties": {
+            "type": { "const": "dns" },
+            "interactive": { "type": "boolean" },
+            "providers": {
+              "type": "array",
+              "minItems": 1,
+              "items": { "$ref": "#/$defs/dnsProvider" }
+            }
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "appxBackgroundOperation": {
+      "allOf": [
+        { "$ref": "#/$defs/operationBase" },
+        {
+          "type": "object",
+          "properties": {
+            "type": { "const": "appxBackground" },
+            "interactive": { "type": "boolean" },
+            "patterns": {
+              "type": "array",
+              "minItems": 1,
+              "items": { "$ref": "#/$defs/nonEmptyString" }
+            }
+          },
+          "anyOf": [
+            { "required": ["interactive"] },
+            { "required": ["patterns"] }
+          ]
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "restorePointOperation": {
+      "allOf": [
+        { "$ref": "#/$defs/operationBase" },
+        { "type": "object", "properties": { "type": { "const": "restorePoint" } } }
+      ],
+      "unevaluatedProperties": false
+    },
+    "restartExplorerOperation": {
+      "description": "重启 explorer.exe，让任务栏/桌面/右键菜单这类由 Explorer 读取的注册表改动立即生效。这是「动作」型操作：不改任何配置、没有可回滚的原值（快照恒为 null），因此不产生需要还原的记录，可以反复执行。执行时只结束进程，由 Winlogon 以用户自己的完整性级别重建 shell；若本机 Winlogon 的 AutoRestartShell=0（shell 退出后不会自动重启），引擎会拒绝执行而不是先杀进程。",
+      "allOf": [
+        { "$ref": "#/$defs/operationBase" },
+        { "type": "object", "properties": { "type": { "const": "restartExplorer" } } }
+      ],
+      "unevaluatedProperties": false
+    },
+    "commandOperation": {
+      "allOf": [
+        { "$ref": "#/$defs/operationBase" },
+        {
+          "type": "object",
+          "required": ["shell", "apply", "rollback"],
+          "properties": {
+            "type": { "const": "command" },
+            "shell": { "type": "string", "enum": ["cmd", "powershell"] },
+            "apply": { "$ref": "#/$defs/nonEmptyString" },
+            "rollback": { "type": "string" }
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "lockedOperation": {
+      "allOf": [
+        { "$ref": "#/$defs/operationBase" },
+        {
+          "type": "object",
+          "required": ["name"],
+          "properties": {
+            "type": { "const": "locked" },
+            "name": { "$ref": "#/$defs/nonEmptyString" }
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    }
+  }
+}
