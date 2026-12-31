@@ -152,7 +152,6 @@ export default function App() {
   const [confirmHighRisk, setConfirmHighRisk] = useState<boolean>(() => localStorage.getItem("bt_confirm_hr") !== "false");
   const [promptExplorer, setPromptExplorer] = useState<boolean>(() => localStorage.getItem("bt_prompt_exp") !== "false");
   const [appPaths, setAppPaths] = useState<AppPathsInfo | null>(null);
-  const [updateRepo, setUpdateRepo] = useState<string>(() => localStorage.getItem("bt_update_repo") || "bai0131/BaiTweak");
   const [updateResult, setUpdateResult] = useState<UpdateCheckResult | null>(null);
   const [checkingUpdate, setCheckingUpdate] = useState<boolean>(false);
 
@@ -160,8 +159,7 @@ export default function App() {
     localStorage.setItem("bt_auto_rp", String(autoRestorePoint));
     localStorage.setItem("bt_confirm_hr", String(confirmHighRisk));
     localStorage.setItem("bt_prompt_exp", String(promptExplorer));
-    localStorage.setItem("bt_update_repo", updateRepo);
-  }, [autoRestorePoint, confirmHighRisk, promptExplorer, updateRepo]);
+  }, [autoRestorePoint, confirmHighRisk, promptExplorer]);
 
   useEffect(() => {
     const win = getCurrentWindow();
@@ -1729,23 +1727,15 @@ export default function App() {
                 </div>
 
                 <div className="card" style={{ marginTop: 14 }}>
-                  <h3><RefreshCw size={18} /> 版本与检查更新</h3>
-                  <div className="c-sub">当前版本：<strong>v0.2.0</strong> · 支持通过 GitHub Releases 检查最新版本</div>
-                  <div style={{ display: "flex", gap: 10, marginTop: 12, flexWrap: "wrap", alignItems: "center" }}>
-                    <input
-                      className="md3-input mono"
-                      style={{ flex: 1, minWidth: 240 }}
-                      placeholder="填写 GitHub 仓库（格式：用户名/仓库名，如 Bai/BaiTweak）"
-                      value={updateRepo}
-                      onChange={(e) => setUpdateRepo(e.target.value)}
-                    />
+                  <h3>
+                    <RefreshCw size={18} /> 版本与检查更新
                     <button
-                      className="btn filled"
-                      disabled={checkingUpdate || !updateRepo.trim()}
+                      className="btn filled sm more"
+                      disabled={checkingUpdate}
                       onClick={async () => {
                         setCheckingUpdate(true);
                         try {
-                          const res = await api.checkUpdate(updateRepo.trim());
+                          const res = await api.checkUpdate("bai0131/BaiTweak");
                           setUpdateResult(res);
                           showSnack(
                             res.hasUpdate
@@ -1760,9 +1750,10 @@ export default function App() {
                         }
                       }}
                     >
-                      <RefreshCw size={15} /> {checkingUpdate ? "检查中..." : "立即检查更新"}
+                      <RefreshCw size={14} /> {checkingUpdate ? "检查中..." : "检查更新"}
                     </button>
-                  </div>
+                  </h3>
+                  <div className="c-sub">当前版本：<strong>v0.2.0</strong></div>
                   {updateResult && (
                     <div className="tx" style={{ marginTop: 12, borderBottom: "none", paddingBottom: 0 }}>
                       <div className="tx-main">
