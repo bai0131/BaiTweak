@@ -152,7 +152,7 @@ export default function App() {
   const [confirmHighRisk, setConfirmHighRisk] = useState<boolean>(() => localStorage.getItem("bt_confirm_hr") !== "false");
   const [promptExplorer, setPromptExplorer] = useState<boolean>(() => localStorage.getItem("bt_prompt_exp") !== "false");
   const [appPaths, setAppPaths] = useState<AppPathsInfo | null>(null);
-  const [updateRepo, setUpdateRepo] = useState<string>(() => localStorage.getItem("bt_update_repo") || "");
+  const [updateRepo, setUpdateRepo] = useState<string>(() => localStorage.getItem("bt_update_repo") || "bai0131/BaiWindowsTools");
   const [updateResult, setUpdateResult] = useState<UpdateCheckResult | null>(null);
   const [checkingUpdate, setCheckingUpdate] = useState<boolean>(false);
 
