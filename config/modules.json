@@ -1061,6 +1061,160 @@
       "ops": [
         { "type": "registry", "path": "HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile", "name": "NetworkThrottlingIndex", "kind": "DWord", "data": -1, "operationId": "NET-04.op01" }
       ]
+    },
+
+    {
+      "id": "GAM-08", "name": "关闭 MPO 多平面叠加（修复游戏掉帧与闪烁）", "category": "GAM", "risk": "low",
+      "nature": "optimize",
+      "desc": "禁用 DWM 多平面叠加（OverlayTestMode=5），可解决部分 NVIDIA / AMD 驱动下游戏或浏览器切屏黑屏、闪烁与微卡顿。重启生效。",
+      "ops": [
+        { "type": "registry", "path": "HKLM:\\SOFTWARE\\Microsoft\\Windows\\DWM", "name": "OverlayTestMode", "kind": "DWord", "data": 5, "operationId": "GAM-08.op01" }
+      ]
+    },
+
+    {
+      "id": "GAM-09", "name": "关闭核心隔离 / 内存完整性（HVCI）", "category": "GAM", "risk": "high",
+      "needConfirm": true,
+      "nature": "optimize",
+      "desc": "关闭基于虚拟化的内存完整性保护，CPU 瓶颈型游戏可提升 5%–15% 帧率与 1% Low。注意会降低系统虚拟化安全隔离等级，重启生效。",
+      "ops": [
+        { "type": "registry", "path": "HKLM:\\SYSTEM\\CurrentControlSet\\Control\\DeviceGuard\\Scenarios\\HypervisorEnforcedCodeIntegrity", "name": "Enabled", "kind": "DWord", "data": 0, "operationId": "GAM-09.op01" }
+      ]
+    },
+
+    {
+      "id": "GAM-10", "name": "关闭语音通话时自动压低游戏/音乐音量", "category": "GAM", "risk": "low",
+      "nature": "customize",
+      "desc": "将 Windows 通信音频降音设为「不执行任何操作」（UserDuckingPreference=3），开麦语音时不再把游戏或音乐声音自动压低 80%。",
+      "ops": [
+        { "type": "registry", "path": "HKCU:\\Software\\Microsoft\\Multimedia\\Audio", "name": "UserDuckingPreference", "kind": "DWord", "data": 3, "operationId": "GAM-10.op01" }
+      ]
+    },
+
+    {
+      "id": "UI-28", "name": "关闭窗口最小化/最大化动画", "category": "UI", "risk": "low",
+      "nature": "customize",
+      "desc": "关闭窗口最小化与还原时的缩放动画（MinAnimate=0），切换窗口零延迟，同时保留其他正常界面效果。",
+      "ops": [
+        { "type": "registry", "path": "HKCU:\\Control Panel\\Desktop\\WindowMetrics", "name": "MinAnimate", "kind": "String", "data": "0", "operationId": "UI-28.op01" }
+      ]
+    },
+
+    {
+      "id": "APP-04", "name": "关闭 Edge 启动增强与后台常驻", "category": "APP", "risk": "low",
+      "nature": "optimize",
+      "desc": "策略层关闭 Microsoft Edge 启动增强与关闭窗口后继续后台运行，释放开机与常驻内存占用。",
+      "ops": [
+        { "type": "registry", "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Edge", "name": "StartupBoostEnabled", "kind": "DWord", "data": 0, "operationId": "APP-04.op01" },
+        { "type": "registry", "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Edge", "name": "BackgroundModeEnabled", "kind": "DWord", "data": 0, "operationId": "APP-04.op02" }
+      ]
+    },
+
+    {
+      "id": "APP-05", "name": "精简 Edge 侧边栏、购物助手与推荐资讯", "category": "APP", "risk": "low",
+      "nature": "optimize",
+      "desc": "关闭 Edge 侧边栏、购物比价弹窗、功能推荐与新标签页资讯流，让自带浏览器更清爽。",
+      "ops": [
+        { "type": "registry", "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Edge", "name": "HubsSidebarEnabled", "kind": "DWord", "data": 0, "operationId": "APP-05.op01" },
+        { "type": "registry", "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Edge", "name": "EdgeShoppingAssistantEnabled", "kind": "DWord", "data": 0, "operationId": "APP-05.op02" },
+        { "type": "registry", "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Edge", "name": "ShowRecommendationsEnabled", "kind": "DWord", "data": 0, "operationId": "APP-05.op03" },
+        { "type": "registry", "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Edge", "name": "NewTabPageContentEnabled", "kind": "DWord", "data": 0, "operationId": "APP-05.op04" }
+      ]
+    },
+
+    {
+      "id": "APP-06", "name": "策略层禁用 OneDrive 后台同步与侧边栏", "category": "APP", "risk": "low",
+      "nature": "optimize",
+      "desc": "通过组策略关闭 OneDrive 云同步并隐藏资源管理器左侧入口（DisableFileSyncNGSC=1），不卸载本地文件，随时可回滚。",
+      "ops": [
+        { "type": "registry", "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\OneDrive", "name": "DisableFileSyncNGSC", "kind": "DWord", "data": 1, "operationId": "APP-06.op01" }
+      ]
+    },
+
+    {
+      "id": "SYS-10", "name": "禁止 Windows 更新后强制自动重启", "category": "SYS", "risk": "low",
+      "nature": "optimize",
+      "desc": "当前有用户登录时不自动重启电脑安装更新（NoAutoRebootWithLoggedOnUsers=1），防止挂机或工作时被强制重启。",
+      "ops": [
+        { "type": "registry", "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate\\AU", "name": "NoAutoRebootWithLoggedOnUsers", "kind": "DWord", "data": 1, "operationId": "SYS-10.op01" }
+      ]
+    },
+
+    {
+      "id": "UI-29", "name": "文件复制/移动进度窗口默认展开详细信息", "category": "UI", "risk": "low",
+      "nature": "customize",
+      "desc": "复制或移动文件时默认直接显示实时速度曲线与详细信息（EnthusiastMode=1），无需每次手动点展开。",
+      "ops": [
+        { "type": "registry", "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\OperationStatusManager", "name": "EnthusiastMode", "kind": "DWord", "data": 1, "operationId": "UI-29.op01" }
+      ]
+    },
+
+    {
+      "id": "UI-30", "name": "隐藏资源管理器左侧「图库」节点", "category": "UI", "risk": "low",
+      "nature": "customize",
+      "needsExplorerRestart": true,
+      "desc": "移除 Windows 11 资源管理器导航栏中的「图库」入口。应用后需重启资源管理器生效。",
+      "ops": [
+        { "type": "registry", "path": "HKCU:\\Software\\Classes\\CLSID\\{e88865ea-0e1c-4e20-9aa6-edcd0212c87c}", "name": "System.IsPinnedToNameSpaceTree", "kind": "DWord", "data": 0, "operationId": "UI-30.op01" }
+      ]
+    },
+
+    {
+      "id": "UI-31", "name": "跳过锁屏壁纸直接进入登录框", "category": "UI", "risk": "low",
+      "nature": "customize",
+      "desc": "开机或锁屏唤醒时跳过壁纸封面，直接显示密码/PIN 登录输入框（NoLockScreen=1）。",
+      "ops": [
+        { "type": "registry", "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\Personalization", "name": "NoLockScreen", "kind": "DWord", "data": 1, "operationId": "UI-31.op01" }
+      ]
+    },
+
+    {
+      "id": "SYS-11", "name": "缩短关机/重启等待后台程序的超时时间", "category": "SYS", "risk": "low",
+      "nature": "optimize",
+      "desc": "将关机等待无响应应用与服务的超时从 5 秒降至 2 秒并自动结束卡死任务，明显加快关机与重启速度。",
+      "ops": [
+        { "type": "registry", "path": "HKCU:\\Control Panel\\Desktop", "name": "WaitToKillAppTimeout", "kind": "String", "data": "2000", "operationId": "SYS-11.op01" },
+        { "type": "registry", "path": "HKCU:\\Control Panel\\Desktop", "name": "AutoEndTasks", "kind": "String", "data": "1", "operationId": "SYS-11.op02" },
+        { "type": "registry", "path": "HKLM:\\SYSTEM\\CurrentControlSet\\Control", "name": "WaitToKillServiceTimeout", "kind": "String", "data": "2000", "operationId": "SYS-11.op03" }
+      ]
+    },
+
+    {
+      "id": "SEC-04", "name": "取消下载文件的安全来源警告弹窗", "category": "SEC", "risk": "medium",
+      "nature": "customize",
+      "desc": "不再给浏览器下载的文件附加来源标记（SaveZoneInformation=1），运行下载的工具或脚本时不再反复弹窗拦截。",
+      "ops": [
+        { "type": "registry", "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\Attachments", "name": "SaveZoneInformation", "kind": "DWord", "data": 1, "operationId": "SEC-04.op01" }
+      ]
+    },
+
+    {
+      "id": "REG-17", "name": "关闭 Windows 聚焦锁屏广告与桌面提示", "category": "REG", "risk": "low",
+      "nature": "optimize",
+      "desc": "策略层关闭 Windows Spotlight 聚焦推荐与桌面聚焦图标提示。",
+      "ops": [
+        { "type": "registry", "path": "HKCU:\\Software\\Policies\\Microsoft\\Windows\\CloudContent", "name": "DisableWindowsSpotlightFeatures", "kind": "DWord", "data": 1, "operationId": "REG-17.op01" },
+        { "type": "registry", "path": "HKCU:\\Software\\Policies\\Microsoft\\Windows\\CloudContent", "name": "DisableSpotlightCollectionOnDesktop", "kind": "DWord", "data": 1, "operationId": "REG-17.op02" }
+      ]
+    },
+
+    {
+      "id": "REG-18", "name": "禁止剪贴板内容跨设备云同步", "category": "REG", "risk": "low",
+      "nature": "optimize",
+      "desc": "保留本地 Win+V 剪贴板历史功能，但禁止将剪贴板内容上传至微软云端同步（AllowCrossDeviceClipboard=0）。",
+      "ops": [
+        { "type": "registry", "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\System", "name": "AllowCrossDeviceClipboard", "kind": "DWord", "data": 0, "operationId": "REG-18.op01" }
+      ]
+    },
+
+    {
+      "id": "SYS-12", "name": "关闭重启后自动重新打开上次未关闭的应用", "category": "SYS", "risk": "low",
+      "nature": "optimize",
+      "desc": "阻止 Windows 更新或重启后自动登录并拉起关机前遗留的软件窗口（DisableAutomaticRestartSignOn=1），让开机更干净。",
+      "ops": [
+        { "type": "registry", "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\System", "name": "DisableAutomaticRestartSignOn", "kind": "DWord", "data": 1, "operationId": "SYS-12.op01" },
+        { "type": "registry", "path": "HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System", "name": "DisableAutomaticRestartSignOn", "kind": "DWord", "data": 1, "operationId": "SYS-12.op02" }
+      ]
     }
   ]
 }

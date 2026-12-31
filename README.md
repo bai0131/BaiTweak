@@ -21,7 +21,7 @@
 | 板块 | 核心能力 |
 |---|---|
 | **1. 系统概览与硬件诊断** | CPU / 内存 / 磁盘实时监控、主板 / BIOS / 多显卡 / 内存条规格与**笔记本电池健康度（满充 vs 设计容量）**、系统更新漂移检测、一键创建系统还原点 |
-| **2. 系统优化与外观自定义（102 项）** | 覆盖隐私与遥测、AI / Copilot / Recall 屏蔽、安全加固、服务降级、计划任务整夹禁用、电源计划导入（AMD / Intel `.pow`）、`Win32PrioritySeparation` 13 档 CPU 调度、禁止 Windows Update 推驱动、Office 遥测关闭、任务栏与资源管理器定制（Win11 经典右键菜单、文件扩展名等）、一键重启资源管理器 |
+| **2. 系统优化与外观自定义（118 项）** | 覆盖隐私与遥测、AI / Copilot / Recall 屏蔽、安全加固、服务降级、计划任务整夹禁用、电源计划导入（AMD / Intel `.pow`）、`Win32PrioritySeparation` 13 档 CPU 调度、禁止 Windows Update 推驱动、Office 遥测关闭、任务栏与资源管理器定制（Win11 经典右键菜单、文件扩展名等）、一键重启资源管理器 |
 | **3. 配置预设与迁移** | 内置 **9 套一键预设**（隐私基础/完整、AI 全家关闭、游戏优化、资源管理器/任务栏顺手包等），支持**一键应用**与**一键撤销预设**，支持个人配置 JSON 导出与导入重放 |
 | **4. 垃圾清理与磁盘大文件分析** | 扫描并清理 8 类系统/更新/DirectX 着色器/缩略图/崩溃转储缓存；内置清空回收站、重建图标缓存、刷新 DNS、重置 Winsock、SFC、DISM、休眠开关；内置 **Rust `rayon` 多线程并发扫盘**，快速定位 Top 大目录与大文件 |
 | **5. 网络、DNS 测速与 Wi-Fi** | 6 家主流公共 DNS 异步并发延迟测速、按网卡一键切换 DNS / 恢复 DHCP、Hosts 文件编辑（保存前自动备份）、一键提取本机全部已保存 Wi-Fi 密码 |
@@ -62,7 +62,7 @@ npx tauri build --no-bundle
 
 ```text
 BaiTweak/
-├─ config/                    # 102 项调优目录、9 套预设与 AMD/Intel 电源计划 (.pow)
+├─ config/                    # 118 项调优目录、9 套预设与 AMD/Intel 电源计划 (.pow)
 ├─ src/                       # React + TypeScript + MD3 动态取色前端
 │  ├─ App.tsx                 # 8 大板块完整界面
 │  ├─ api.ts                  # Tauri IPC 类型化调用层

@@ -135,7 +135,7 @@ mod tests {
         let dir = Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap().join("config");
         let cat = load_catalog(&dir).expect("modules.json 解析失败");
         let prof = load_profiles(&dir).expect("profiles.json 解析失败");
-        assert_eq!(cat.modules.len(), 102);
+        assert_eq!(cat.modules.len(), 118);
         assert_eq!(prof.profiles.len(), 9);
     }
 }

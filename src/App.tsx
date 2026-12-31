@@ -442,7 +442,7 @@ export default function App() {
           <Search size={15} />
           <input
             ref={searchInputRef}
-            placeholder="搜索 102 个模块、预设..."
+            placeholder={`搜索 ${stats.total} 个模块、预设...`}
             value={search}
             onChange={(e) => {
               setSearch(e.target.value);
