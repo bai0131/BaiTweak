@@ -79,4 +79,4 @@ BaiTweak/
 
 ## 致谢与参考
 
-部分 Windows 注册表取值、策略路径与工具设计灵感参考了开源社区项目（`optimizerDuck`、`RyTuneX`、`WinUtil`、`Winhance`、`Sparkle`、`ContextMenuManager`、`dua-cli` 等），全部代码均为本项目独立重写实现。
+部分 Windows 注册表取值、策略路径与工具设计灵感参考了开源社区项目，全部代码均为本项目独立重写实现。
