@@ -1,0 +1,1066 @@
+{
+  "schemaVersion": 2,
+  "catalogVersion": "1.0.0",
+  "categories": [
+    { "id": "REG", "name": "注册表 / 隐私策略", "desc": "遥测、广告、搜索建议、游戏栏、兼容性等注册表级调整" },
+    { "id": "SEC", "name": "安全加固", "desc": "关闭远程协助、LLMNR、自动播放等攻击面，不削弱 Defender/UAC" },
+    { "id": "AI",  "name": "AI / Copilot / Recall", "desc": "关闭 Windows AI 组件、Copilot、Recall 快照" },
+    { "id": "SVC", "name": "系统服务", "desc": "按场景禁用/降级非必要系统服务" },
+    { "id": "TSK", "name": "计划任务", "desc": "禁用遥测/兼容性评估类计划任务" },
+    { "id": "PWR", "name": "电源与硬件", "desc": "电源计划、USB 节能、处理器/GPU 微调" },
+    { "id": "NET", "name": "网络微调", "desc": "DNS 切换、Nagle 算法、网络栈重置" },
+    { "id": "APP", "name": "应用精简", "desc": "AppX 预装应用移除（可重注册还原）" },
+    { "id": "MNT", "name": "维护与修复", "desc": "还原点、SFC/DISM、磁盘清理、启动项查看" },
+    { "id": "UI",  "name": "界面与外观", "desc": "任务栏、资源管理器、桌面图标、深色模式等外观与操作手感（多数需要重启资源管理器才生效）" },
+    { "id": "GAM", "name": "游戏与显卡", "desc": "游戏模式、游戏栏、鼠标手感、全屏优化与 GPU 调度" },
+    { "id": "SYS", "name": "系统功能", "desc": "启动信息、名称解析、开发者模式、长路径等系统级开关" }
+  ],
+  "settingsGroups": [
+    { "id": "taskbar", "name": "任务栏", "modules": ["UI-01", "UI-02", "UI-04", "UI-05", "UI-06", "UI-07", "UI-08", "UI-23"] },
+    { "id": "explorer", "name": "资源管理器", "modules": ["UI-10", "UI-11", "UI-12", "UI-13", "UI-16", "UI-17", "UI-18"] },
+    { "id": "desktop", "name": "桌面", "modules": ["UI-21", "UI-22"] },
+    { "id": "windows", "name": "窗口与动画", "modules": ["UI-14", "UI-15"] },
+    { "id": "theme", "name": "通知与主题", "modules": ["UI-09", "UI-19"] },
+    { "id": "input", "name": "输入与手感", "modules": ["UI-27", "GAM-03", "REG-13"] },
+    { "id": "sysdisplay", "name": "系统与游戏显示", "modules": ["SYS-01", "AI-06", "GAM-06"] },
+    { "id": "features", "name": "功能开关", "modules": ["GAM-01", "GAM-02", "SYS-03", "SYS-04", "SYS-05", "SYS-07", "SYS-08", "UI-20"] },
+    { "id": "maintenance", "name": "维护与工具", "modules": ["MNT-01", "MNT-02", "MNT-04", "UI-24"] }
+  ],
+  "modules": [
+    {
+      "id": "REG-01", "name": "遥测与诊断数据收集关闭", "category": "REG", "risk": "low",
+      "nature": "optimize",
+      "desc": "关闭 Windows 遥测 (AllowTelemetry=0)、反馈请求与反馈通知、商用数据管道、设备名上报、Edge 遥测，以及实时调试追踪与协助式反馈提示。",
+      "ops": [
+        { "type": "registry", "operationId": "REG-01.op01", "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection", "name": "AllowTelemetry", "kind": "DWord", "data": 0 },
+        { "type": "registry", "operationId": "REG-01.op02", "path": "HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\DataCollection", "name": "AllowTelemetry", "kind": "DWord", "data": 0 },
+        { "type": "registry", "operationId": "REG-01.op03", "path": "HKCU:\\SOFTWARE\\Microsoft\\Siuf\\Rules", "name": "NumberOfSIUFInPeriod", "kind": "DWord", "data": 0 },
+        { "type": "registry", "operationId": "REG-01.op04", "path": "HKCU:\\SOFTWARE\\Microsoft\\Siuf\\Rules", "name": "PeriodInNanoSeconds", "kind": "DWord", "data": 0 },
+        { "type": "registry", "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection", "name": "DoNotShowFeedbackNotifications", "kind": "DWord", "data": 1, "operationId": "REG-01.op05" },
+        { "type": "registry", "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection", "name": "AllowCommercialDataPipeline", "kind": "DWord", "data": 0, "operationId": "REG-01.op06" },
+        { "type": "registry", "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection", "name": "AllowDeviceNameInTelemetry", "kind": "DWord", "data": 0, "operationId": "REG-01.op07" },
+        { "type": "registry", "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection", "name": "MicrosoftEdgeDataOptIn", "kind": "DWord", "data": 0, "operationId": "REG-01.op08" },
+        { "type": "registry", "path": "HKCU:\\Software\\Policies\\Microsoft\\Windows\\EdgeUI", "name": "DisableMFUTracking", "kind": "DWord", "data": 1, "operationId": "REG-01.op09" },
+        { "type": "registry", "path": "HKCU:\\SOFTWARE\\Policies\\Microsoft\\Assistance\\Client\\1.0", "name": "NoExplicitFeedback", "kind": "DWord", "data": 1, "operationId": "REG-01.op10" },
+        { "type": "registry", "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Assistance\\Client\\1.0", "name": "NoActiveHelp", "kind": "DWord", "data": 1, "operationId": "REG-01.op11" },
+        { "type": "registry", "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "name": "Start_TrackProgs", "kind": "DWord", "data": 0, "operationId": "REG-01.op12" }
+      ]
+    },
+    {
+      "id": "REG-02", "name": "广告 ID 关闭", "category": "REG", "risk": "low",
+      "nature": "optimize",
+      "desc": "关闭用于个性化广告的应用广告 ID，以及「根据诊断数据定制体验」、第三方建议与建议式设置入口。",
+      "ops": [
+        { "type": "registry", "operationId": "REG-02.op01", "path": "HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\AdvertisingInfo", "name": "Enabled", "kind": "DWord", "data": 0 },
+        { "type": "registry", "operationId": "REG-02.op02", "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\AdvertisingInfo", "name": "DisabledByGroupPolicy", "kind": "DWord", "data": 1 },
+        { "type": "registry", "path": "HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Privacy", "name": "TailoredExperiencesWithDiagnosticDataEnabled", "kind": "DWord", "data": 0, "operationId": "REG-02.op03" },
+        { "type": "registry", "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\CloudContent", "name": "DisableTailoredExperiencesWithDiagnosticData", "kind": "DWord", "data": 1, "operationId": "REG-02.op04" },
+        { "type": "registry", "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\CloudContent", "name": "DisableThirdPartySuggestions", "kind": "DWord", "data": 1, "operationId": "REG-02.op05" },
+        { "type": "registry", "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\UserProfileEngagement", "name": "ScoobeSystemSettingEnabled", "kind": "DWord", "data": 0, "operationId": "REG-02.op06" },
+        { "type": "registry", "path": "HKCU:\\Control Panel\\International\\User Profile", "name": "HttpAcceptLanguageOptOut", "kind": "DWord", "data": 1, "operationId": "REG-02.op07" }
+      ]
+    },
+    {
+      "id": "REG-03", "name": "开始菜单/锁屏推广与建议关闭", "category": "REG", "risk": "low",
+      "nature": "optimize",
+      "desc": "关闭消费者特性推广、锁屏聚焦广告、开始菜单建议与「预装应用自动安装」，并关掉设置里的 Microsoft 365 推广。",
+      "ops": [
+        { "type": "registry", "operationId": "REG-03.op01", "path": "HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager", "name": "SilentInstalledAppsEnabled", "kind": "DWord", "data": 0 },
+        { "type": "registry", "operationId": "REG-03.op02", "path": "HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager", "name": "SystemPaneSuggestionsEnabled", "kind": "DWord", "data": 0 },
+        { "type": "registry", "operationId": "REG-03.op03", "path": "HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager", "name": "SoftLandingEnabled", "kind": "DWord", "data": 0 },
+        { "type": "registry", "operationId": "REG-03.op04", "path": "HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager", "name": "RotatingLockScreenOverlayEnabled", "kind": "DWord", "data": 0 },
+        { "type": "registry", "operationId": "REG-03.op05", "path": "HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager", "name": "SubscribedContent-338388Enabled", "kind": "DWord", "data": 0 },
+        { "type": "registry", "operationId": "REG-03.op06", "path": "HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager", "name": "SubscribedContent-338389Enabled", "kind": "DWord", "data": 0 },
+        { "type": "registry", "operationId": "REG-03.op07", "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\CloudContent", "name": "DisableWindowsConsumerFeatures", "kind": "DWord", "data": 1 },
+        { "type": "registry", "operationId": "REG-03.op08", "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\CloudContent", "name": "DisableSoftLanding", "kind": "DWord", "data": 1 },
+        { "type": "registry", "path": "HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager", "name": "ContentDeliveryAllowed", "kind": "DWord", "data": 0, "operationId": "REG-03.op09" },
+        { "type": "registry", "path": "HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager", "name": "SubscribedContent-338387Enabled", "kind": "DWord", "data": 0, "operationId": "REG-03.op10" },
+        { "type": "registry", "path": "HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager", "name": "SubscribedContent-353698Enabled", "kind": "DWord", "data": 0, "operationId": "REG-03.op11" },
+        { "type": "registry", "path": "HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager", "name": "PreInstalledAppsEnabled", "kind": "DWord", "data": 0, "operationId": "REG-03.op12" },
+        { "type": "registry", "path": "HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager", "name": "PreInstalledAppsEverEnabled", "kind": "DWord", "data": 0, "operationId": "REG-03.op13" },
+        { "type": "registry", "path": "HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager", "name": "OemPreInstalledAppsEnabled", "kind": "DWord", "data": 0, "operationId": "REG-03.op14" },
+        { "type": "registry", "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\CloudContent", "name": "DisableConsumerAccountStateContent", "kind": "DWord", "data": 1, "operationId": "REG-03.op15" }
+      ]
+    },
+    {
+      "id": "REG-04", "name": "搜索 Bing/网页建议关闭", "category": "REG", "risk": "low",
+      "nature": "optimize",
+      "desc": "开始菜单搜索不再联网显示 Bing 结果与搜索框建议；同时用策略关闭云搜索、网页结果与「搜索使用位置」。",
+      "ops": [
+        { "type": "registry", "operationId": "REG-04.op01", "path": "HKCU:\\Software\\Policies\\Microsoft\\Windows\\Explorer", "name": "DisableSearchBoxSuggestions", "kind": "DWord", "data": 1 },
+        { "type": "registry", "operationId": "REG-04.op02", "path": "HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Search", "name": "BingSearchEnabled", "kind": "DWord", "data": 0 },
+        { "type": "registry", "operationId": "REG-04.op03", "path": "HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Search", "name": "CortanaConsent", "kind": "DWord", "data": 0 },
+        { "type": "registry", "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Search", "name": "AllowCloudSearch", "kind": "DWord", "data": 0, "operationId": "REG-04.op04" },
+        { "type": "registry", "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Search", "name": "ConnectedSearchUseWeb", "kind": "DWord", "data": 0, "operationId": "REG-04.op05" },
+        { "type": "registry", "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Search", "name": "AllowSearchToUseLocation", "kind": "DWord", "data": 0, "operationId": "REG-04.op06" }
+      ]
+    },
+    {
+      "id": "REG-05", "name": "位置追踪与传感器关闭", "category": "REG", "risk": "medium",
+      "nature": "optimize",
+      "desc": "系统级禁用位置服务与传感器，并关闭地图自动更新、定位历史与 WiFi 热点上报。影响天气/地图等定位功能。（参考实现里还有一条 lfsvc 服务内部配置 Status=0，但那个键普通用户读不到，预检会把它报成阻塞，因此没有采纳。）",
+      "ops": [
+        { "type": "registry", "operationId": "REG-05.op01", "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\LocationAndSensors", "name": "DisableLocation", "kind": "DWord", "data": 1 },
+        { "type": "registry", "operationId": "REG-05.op02", "path": "HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\location", "name": "Value", "kind": "String", "data": "Deny" },
+        { "type": "registry", "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\LocationAndSensors", "name": "DisableSensors", "kind": "DWord", "data": 1, "operationId": "REG-05.op03" },
+        { "type": "registry", "path": "HKCU:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Sensor\\Permissions\\{BFA794E4-F964-4FDB-90F6-51056BFE4B44}", "name": "SensorPermissionState", "kind": "DWord", "data": 0, "operationId": "REG-05.op04" },
+        { "type": "registry", "path": "HKLM:\\Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\location", "name": "Value", "kind": "String", "data": "Deny", "operationId": "REG-05.op05" },
+        { "type": "registry", "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Geolocation", "name": "Status", "kind": "DWord", "data": 0, "operationId": "REG-05.op06" },
+        { "type": "registry", "path": "HKLM:\\SYSTEM\\Maps", "name": "AutoUpdateEnabled", "kind": "DWord", "data": 0, "operationId": "REG-05.op07" },
+        { "type": "registry", "path": "HKLM:\\Software\\Microsoft\\PolicyManager\\default\\WiFi\\AllowWiFiHotSpotReporting", "name": "Value", "kind": "DWord", "data": 0, "operationId": "REG-05.op08" },
+        { "type": "registry", "path": "HKLM:\\Software\\Microsoft\\PolicyManager\\default\\WiFi\\AllowAutoConnectToWiFiSenseHotspots", "name": "Value", "kind": "DWord", "data": 0, "operationId": "REG-05.op09" }
+      ]
+    },
+    {
+      "id": "REG-06", "name": "手写/墨迹/在线语音识别关闭", "category": "REG", "risk": "low",
+      "nature": "optimize",
+      "desc": "关闭墨迹收集、手写错误报告、在线语音识别。",
+      "ops": [
+        { "type": "registry", "operationId": "REG-06.op01", "path": "HKCU:\\SOFTWARE\\Microsoft\\InputPersonalization", "name": "RestrictImplicitTextCollection", "kind": "DWord", "data": 1 },
+        { "type": "registry", "operationId": "REG-06.op02", "path": "HKCU:\\SOFTWARE\\Microsoft\\InputPersonalization", "name": "RestrictImplicitInkCollection", "kind": "DWord", "data": 1 },
+        { "type": "registry", "operationId": "REG-06.op03", "path": "HKCU:\\SOFTWARE\\Microsoft\\InputPersonalization\\TrainedDataStore", "name": "HarvestContacts", "kind": "DWord", "data": 0 },
+        { "type": "registry", "operationId": "REG-06.op04", "path": "HKCU:\\SOFTWARE\\Microsoft\\Speech_OneCore\\Settings\\OnlineSpeechPrivacy", "name": "HasAccepted", "kind": "DWord", "data": 0 },
+        { "type": "registry", "operationId": "REG-06.op05", "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\HandwritingErrorReports", "name": "PreventHandwritingErrorReports", "kind": "DWord", "data": 1 },
+        { "type": "registry", "operationId": "REG-06.op06", "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\TabletPC", "name": "PreventHandwritingDataSharing", "kind": "DWord", "data": 1 }
+      ]
+    },
+    {
+      "id": "REG-07", "name": "Windows 错误报告关闭", "category": "REG", "risk": "low",
+      "nature": "optimize",
+      "desc": "关闭 WER 上报，并停用 Windows 错误报告服务 (WerSvc)。",
+      "ops": [
+        { "type": "registry", "operationId": "REG-07.op01", "path": "HKLM:\\SOFTWARE\\Microsoft\\Windows\\Windows Error Reporting", "name": "Disabled", "kind": "DWord", "data": 1 },
+        { "type": "registry", "operationId": "REG-07.op02", "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Error Reporting", "name": "Disabled", "kind": "DWord", "data": 1 },
+        { "type": "service", "name": "WerSvc", "startup": "Disabled", "stop": true, "operationId": "REG-07.op03" }
+      ]
+    },
+    {
+      "id": "REG-08", "name": "GameBar / GameDVR 后台录制关闭", "category": "REG", "risk": "low",
+      "nature": "optimize",
+      "desc": "关闭 Xbox 游戏栏与后台游戏录制 (Win+G / Win+Alt+R)。",
+      "ops": [
+        { "type": "registry", "operationId": "REG-08.op01", "path": "HKCU:\\System\\GameConfigStore", "name": "GameDVR_Enabled", "kind": "DWord", "data": 0 },
+        { "type": "registry", "operationId": "REG-08.op02", "path": "HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\GameDVR", "name": "AppCaptureEnabled", "kind": "DWord", "data": 0 },
+        { "type": "registry", "operationId": "REG-08.op03", "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\GameDVR", "name": "AllowGameDVR", "kind": "DWord", "data": 0 }
+      ]
+    },
+    {
+      "id": "REG-09", "name": "兼容性遥测 / CEIP 关闭", "category": "REG", "risk": "low",
+      "nature": "optimize",
+      "desc": "关闭应用程序遥测 (AIT)、清单收集、步骤记录器。",
+      "ops": [
+        { "type": "registry", "operationId": "REG-09.op01", "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppCompat", "name": "AITEnable", "kind": "DWord", "data": 0 },
+        { "type": "registry", "operationId": "REG-09.op02", "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppCompat", "name": "DisableInventory", "kind": "DWord", "data": 1 },
+        { "type": "registry", "operationId": "REG-09.op03", "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppCompat", "name": "DisableUAR", "kind": "DWord", "data": 1 }
+      ]
+    },
+    {
+      "id": "REG-10", "name": "传递优化 (P2P 更新分发) 限制", "category": "REG", "risk": "low",
+      "nature": "optimize",
+      "desc": "下载模式改为仅本机 (0)，不再向互联网节点上传/共享更新。",
+      "ops": [
+        { "type": "registry", "operationId": "REG-10.op01", "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\DeliveryOptimization", "name": "DODownloadMode", "kind": "DWord", "data": 0 }
+      ]
+    },
+    {
+      "id": "REG-11", "name": "Win32PrioritySeparation", "category": "REG", "risk": "medium",
+      "nature": "optimize",
+      "desc": "Win32PrioritySeparation 控制 Windows 把 CPU 时间片在前台与后台进程之间怎么分配。这个值不是普通数字而是位域：bit0-1 时间片长度、bit2-3 时间片增量、bit4-5 前台进程提升（0=默认/无、1=短、2=长）—— 所以看十六进制就能读出配置。应用时会让选值，13 个候选覆盖社区常用档位。候选说明来自他人的社区整理（BAWGOD），不是本工具或我的实测结论；调度表现取决于负载与机器，请自行试用并按需回滚。",
+      "ops": [
+        { "type": "registry", "operationId": "REG-11.op01", "interactive": true, "path": "HKLM:\\SYSTEM\\CurrentControlSet\\Control\\PriorityControl", "name": "Win32PrioritySeparation", "kind": "DWord", "data": 38, "choices": [
+            { "value": 42, "hex": "2A", "label": "42（2A）", "note": "国外说实测帧数最高，手感很滑、舒服" },
+            { "value": 41, "hex": "29", "label": "41（29）", "note": "作者建议直接用 40 或 42。" },
+            { "value": 40, "hex": "28", "label": "40（28）", "note": "理论上输入延迟最低，手感超滑、超跟手（微调派）" },
+            { "value": 38, "hex": "26", "label": "38（26）", "note": "Windows 版本预设值，手感中间偏滑" },
+            { "value": 37, "hex": "25", "label": "37（25）", "note": "不知道" },
+            { "value": 36, "hex": "24", "label": "36（24）", "note": "不错，可以试试" },
+            { "value": 26, "hex": "1A", "label": "26（1A）", "note": "国外说手感最好，实测确实好，但要花时间习惯" },
+            { "value": 25, "hex": "19", "label": "25（19）", "note": "作者认为不如 26" },
+            { "value": 24, "hex": "18", "label": "24（18）", "note": "某些 Windows 版本的预设值，手感中间偏硬" },
+            { "value": 22, "hex": "16", "label": "22（16）", "note": "理论上最流畅，但实测感觉超硬（甩枪派）" },
+            { "value": 21, "hex": "15", "label": "21（15）", "note": "不错，可以试试" },
+            { "value": 20, "hex": "14", "label": "20（14）", "note": "不知道" },
+            { "value": 2, "hex": "02", "label": "2（02）", "note": "某些 Windows 版本的预设值与 38 相同" }
+        ] }
+      ]
+    },
+    {
+      "id": "REG-12", "name": "NTFS 微调 (8.3 短名 / LastAccess)", "category": "REG", "risk": "high",
+      "nature": "optimize",
+      "needConfirm": true,
+      "desc": "禁用 8.3 短文件名生成与最后访问时间戳写入，降低文件系统开销。极老旧 16 位程序可能受影响。",
+      "ops": [
+        { "type": "fsutil", "operationId": "REG-12.op01", "name": "disable8dot3", "data": 1 },
+        { "type": "fsutil", "operationId": "REG-12.op02", "name": "disablelastaccess", "data": 1 }
+      ]
+    },
+    {
+      "id": "REG-13", "name": "菜单显示延迟清零", "category": "REG", "risk": "low",
+      "nature": "customize",
+      "needsExplorerRestart": true,
+      "desc": "MenuShowDelay 400ms -> 0，菜单弹出更跟手。应用后需重启资源管理器生效。",
+      "ops": [
+        { "type": "registry", "operationId": "REG-13.op01", "path": "HKCU:\\Control Panel\\Desktop", "name": "MenuShowDelay", "kind": "String", "data": "0" }
+      ]
+    },
+
+    {
+      "id": "SEC-01", "name": "Windows 远程协助关闭", "category": "SEC", "risk": "low",
+      "nature": "optimize",
+      "desc": "禁止主动提供远程协助，降低社工与远程接管攻击面。",
+      "ops": [
+        { "type": "registry", "operationId": "SEC-01.op01", "path": "HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Remote Assistance", "name": "fAllowToGetHelp", "kind": "DWord", "data": 0 },
+        { "type": "registry", "operationId": "SEC-01.op02", "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows NT\\Terminal Services", "name": "fAllowUnsolicited", "kind": "DWord", "data": 0 }
+      ]
+    },
+    {
+      "id": "SEC-02", "name": "LLMNR 名称解析关闭", "category": "SEC", "risk": "medium",
+      "nature": "optimize",
+      "desc": "关闭多播名称解析，降低局域网 LLMNR 欺骗与凭据中继风险。旧式无 DNS 设备发现可能受影响。",
+      "ops": [
+        { "type": "registry", "operationId": "SEC-02.op01", "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows NT\\DNSClient", "name": "EnableMulticast", "kind": "DWord", "data": 0 }
+      ]
+    },
+    {
+      "id": "SEC-03", "name": "自动播放 / 自动运行关闭", "category": "SEC", "risk": "low",
+      "nature": "optimize",
+      "desc": "关闭可移动介质 AutoRun/AutoPlay，减少恶意 U 盘自动执行风险。",
+      "ops": [
+        { "type": "registry", "operationId": "SEC-03.op01", "path": "HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer", "name": "NoDriveTypeAutoRun", "kind": "DWord", "data": 255 },
+        { "type": "registry", "operationId": "SEC-03.op02", "path": "HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\AutoplayHandlers", "name": "DisableAutoplay", "kind": "DWord", "data": 1 }
+      ]
+    },
+
+    {
+      "id": "AI-01", "name": "Copilot 关闭", "category": "AI", "risk": "low",
+      "nature": "optimize",
+      "desc": "策略级关闭 Windows Copilot，并隐藏任务栏 Copilot 按钮、屏蔽它的资源管理器扩展。",
+      "ops": [
+        { "type": "registry", "operationId": "AI-01.op01", "path": "HKCU:\\Software\\Policies\\Microsoft\\Windows\\WindowsCopilot", "name": "TurnOffWindowsCopilot", "kind": "DWord", "data": 1 },
+        { "type": "registry", "operationId": "AI-01.op02", "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsCopilot", "name": "TurnOffWindowsCopilot", "kind": "DWord", "data": 1 },
+        { "type": "registry", "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "name": "ShowCopilotButton", "kind": "DWord", "data": 0, "operationId": "AI-01.op03" },
+        { "type": "registry", "path": "HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Shell Extensions\\Blocked", "name": "{CB3B0003-8088-4EDE-8769-8B354AB2FF8C}", "kind": "String", "data": "", "operationId": "AI-01.op04" }
+      ]
+    },
+    {
+      "id": "AI-02", "name": "Recall / AI 快照关闭", "category": "AI", "risk": "low", "conditions": { "buildMin": "10.0.26100" },
+      "nature": "optimize",
+      "desc": "禁用 Recall 屏幕快照与 AI 数据分析 (24H2+)，设备策略与用户策略一起设。",
+      "ops": [
+        { "type": "registry", "operationId": "AI-02.op01", "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI", "name": "DisableAIDataAnalysis", "kind": "DWord", "data": 1 },
+        { "type": "registry", "operationId": "AI-02.op02", "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI", "name": "TurnOffSavingSnapshots", "kind": "DWord", "data": 1 },
+        { "type": "registry", "operationId": "AI-02.op03", "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI", "name": "AllowRecallEnablement", "kind": "DWord", "data": 0 },
+        { "type": "registry", "operationId": "AI-02.op04", "path": "HKCU:\\Software\\Policies\\Microsoft\\Windows\\WindowsAI", "name": "DisableAIDataAnalysis", "kind": "DWord", "data": 1 },
+        { "type": "registry", "path": "HKCU:\\Software\\Policies\\Microsoft\\Windows\\WindowsAI", "name": "TurnOffSavingSnapshots", "kind": "DWord", "data": 1, "operationId": "AI-02.op05" }
+      ]
+    },
+    {
+      "id": "AI-03", "name": "AI 组件服务禁用", "category": "AI", "risk": "low",
+      "nature": "optimize",
+      "desc": "禁用 AiFabric / InputInsights / WSAIFabricSvc (不存在则跳过)。",
+      "ops": [
+        { "type": "service", "operationId": "AI-03.op01", "name": "AiFabric", "startup": "Disabled", "stop": false, "optional": true },
+        { "type": "service", "operationId": "AI-03.op02", "name": "InputInsights", "startup": "Disabled", "stop": false, "optional": true },
+        { "type": "service", "operationId": "AI-03.op03", "name": "WSAIFabricSvc", "startup": "Disabled", "stop": false, "optional": true }
+      ]
+    },
+    {
+      "id": "AI-04", "name": "Recall 计划任务禁用", "category": "AI", "risk": "low",
+      "nature": "optimize",
+      "desc": "禁用 WindowsAI\\Recall 计划任务 (不存在则跳过)。Recall 任务的 ACL 只给管理员读取+执行，改不了就跳过。",
+      "ops": [
+        { "type": "task", "operationId": "AI-04.op01", "path": "\\Microsoft\\Windows\\WindowsAI\\Recall\\", "optional": true,
+          "optionalTasks": ["InitialConfiguration", "PolicyConfiguration"] }
+      ]
+    },
+    {
+      "id": "AI-05", "name": "内置应用 AI 功能关闭", "category": "AI", "risk": "low",
+      "nature": "optimize",
+      "desc": "关闭记事本 Rewrite、画图 Cocreator/ImageCreator、OneDrive People Processing。",
+      "ops": [
+        { "type": "registry", "operationId": "AI-05.op01", "path": "HKCU:\\Software\\Microsoft\\Notepad", "name": "ShowRewriteButton", "kind": "DWord", "data": 0 },
+        { "type": "registry", "operationId": "AI-05.op02", "path": "HKLM:\\SOFTWARE\\Policies\\WindowsNotepad", "name": "DisableAIFeatures", "kind": "DWord", "data": 1 },
+        { "type": "registry", "operationId": "AI-05.op03", "path": "HKCU:\\Software\\Policies\\Microsoft\\Windows\\Paint", "name": "AllowCocreator", "kind": "DWord", "data": 0 },
+        { "type": "registry", "operationId": "AI-05.op04", "path": "HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Paint", "name": "DisableImageCreator", "kind": "DWord", "data": 1 },
+        { "type": "registry", "operationId": "AI-05.op05", "path": "HKCU:\\Software\\Microsoft\\OneDrive", "name": "EnablePeopleProcessing", "kind": "DWord", "data": 0 }
+      ]
+    },
+    {
+      "id": "AI-06", "name": "设置页隐藏 AI 组件", "category": "AI", "risk": "medium",
+      "nature": "customize",
+      "desc": "通过 SettingsPageVisibility 隐藏设置中的 AI 组件页面。",
+      "ops": [
+        { "type": "registryAppend", "operationId": "AI-06.op01", "path": "HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer", "name": "SettingsPageVisibility", "items": ["hide:aicomponents", "appactions"] }
+      ]
+    },
+
+    {
+      "id": "SVC-01", "name": "兼容遥测服务禁用", "category": "SVC", "risk": "low",
+      "nature": "optimize",
+      "desc": "DiagTrack / dmwappushservice / diagnosticshub.standardcollector.service / DcpSvc -> Disabled。",
+      "ops": [
+        { "type": "service", "operationId": "SVC-01.op01", "name": "DiagTrack", "startup": "Disabled", "stop": true },
+        { "type": "service", "operationId": "SVC-01.op02", "name": "dmwappushservice", "startup": "Disabled", "stop": true },
+        { "type": "service", "operationId": "SVC-01.op03", "name": "diagnosticshub.standardcollector.service", "startup": "Disabled", "stop": true, "optional": true },
+        { "type": "service", "operationId": "SVC-01.op04", "name": "DcpSvc", "startup": "Disabled", "stop": true, "optional": true }
+      ]
+    },
+    {
+      "id": "SVC-02", "name": "搜索索引降级", "category": "SVC", "risk": "high", "needConfirm": true,
+      "nature": "optimize",
+      "desc": "WSearch -> Manual (自动触发)。文件搜索将变慢，适合 SSD + 极简用户。",
+      "ops": [
+        { "type": "service", "operationId": "SVC-02.op01", "name": "WSearch", "startup": "Manual", "stop": true }
+      ]
+    },
+    {
+      "id": "SVC-03", "name": "地图 / 定位服务禁用", "category": "SVC", "risk": "low",
+      "nature": "optimize",
+      "desc": "lfsvc / MapsBroker -> Disabled。离线地图功能失效。",
+      "ops": [
+        { "type": "service", "operationId": "SVC-03.op01", "name": "lfsvc", "startup": "Disabled", "stop": false, "optional": true },
+        { "type": "service", "operationId": "SVC-03.op02", "name": "MapsBroker", "startup": "Disabled", "stop": true, "optional": true }
+      ]
+    },
+    {
+      "id": "SVC-04", "name": "Xbox 平台服务降级", "category": "SVC", "risk": "low",
+      "nature": "optimize",
+      "desc": "XblAuthManager / XblGameSave / XboxGipSvc / XboxNetApiSvc -> Manual。不玩 Xbox 游戏可禁。",
+      "ops": [
+        { "type": "service", "operationId": "SVC-04.op01", "name": "XblAuthManager", "startup": "Manual", "stop": false, "optional": true },
+        { "type": "service", "operationId": "SVC-04.op02", "name": "XblGameSave", "startup": "Manual", "stop": false, "optional": true },
+        { "type": "service", "operationId": "SVC-04.op03", "name": "XboxGipSvc", "startup": "Manual", "stop": false, "optional": true },
+        { "type": "service", "operationId": "SVC-04.op04", "name": "XboxNetApiSvc", "startup": "Manual", "stop": false, "optional": true }
+      ]
+    },
+    {
+      "id": "SVC-05", "name": "远程管理服务禁用", "category": "SVC", "risk": "medium",
+      "nature": "optimize",
+      "desc": "RemoteRegistry / RemoteAccess -> Disabled。远程桌面 (RDP) 不受影响。",
+      "ops": [
+        { "type": "service", "operationId": "SVC-05.op01", "name": "RemoteRegistry", "startup": "Disabled", "stop": false },
+        { "type": "service", "operationId": "SVC-05.op02", "name": "RemoteAccess", "startup": "Disabled", "stop": false, "optional": true }
+      ]
+    },
+    {
+      "id": "SVC-06", "name": "遗留功能服务禁用", "category": "SVC", "risk": "low",
+      "nature": "optimize",
+      "desc": "传真 / 零售演示 / 家长控制 / 电话 / 钱包 -> Disabled (不存在则跳过)。",
+      "ops": [
+        { "type": "service", "operationId": "SVC-06.op01", "name": "Fax", "startup": "Disabled", "stop": true, "optional": true },
+        { "type": "service", "operationId": "SVC-06.op02", "name": "RetailDemo", "startup": "Disabled", "stop": true, "optional": true },
+        { "type": "service", "operationId": "SVC-06.op03", "name": "WpcMonSvc", "startup": "Disabled", "stop": false, "optional": true },
+        { "type": "service", "operationId": "SVC-06.op04", "name": "PhoneSvc", "startup": "Disabled", "stop": false, "optional": true },
+        { "type": "service", "operationId": "SVC-06.op05", "name": "WalletService", "startup": "Disabled", "stop": false, "optional": true }
+      ]
+    },
+    {
+      "id": "SVC-07", "name": "诊断与兼容助手禁用", "category": "SVC", "risk": "medium",
+      "nature": "optimize",
+      "desc": "diagsvc / PcaSvc (程序兼容助手) -> Disabled。",
+      "ops": [
+        { "type": "service", "operationId": "SVC-07.op01", "name": "diagsvc", "startup": "Disabled", "stop": false, "optional": true },
+        { "type": "service", "operationId": "SVC-07.op02", "name": "PcaSvc", "startup": "Disabled", "stop": true }
+      ]
+    },
+    {
+      "id": "SVC-08", "name": "打印 / 扫描服务禁用", "category": "SVC", "risk": "high", "needConfirm": true,
+      "nature": "optimize",
+      "desc": "Spooler -> Disabled, StiSvc / FrameServer -> Manual。无打印/扫描/摄像头采集需求才适用。",
+      "ops": [
+        { "type": "service", "operationId": "SVC-08.op01", "name": "Spooler", "startup": "Disabled", "stop": true },
+        { "type": "service", "operationId": "SVC-08.op02", "name": "StiSvc", "startup": "Manual", "stop": false, "optional": true },
+        { "type": "service", "operationId": "SVC-08.op03", "name": "FrameServer", "startup": "Manual", "stop": false, "optional": true }
+      ]
+    },
+    {
+      "id": "SVC-09", "name": "后台维护服务降级", "category": "SVC", "risk": "high", "needConfirm": true,
+      "nature": "optimize",
+      "desc": "SysMain -> Manual (机械硬盘慎用), TrkWks/wisvc -> Disabled, TabletInputService/WbioSrvc -> Manual (不用手写/指纹可禁)。",
+      "ops": [
+        { "type": "service", "operationId": "SVC-09.op01", "name": "SysMain", "startup": "Manual", "stop": false },
+        { "type": "service", "operationId": "SVC-09.op02", "name": "TrkWks", "startup": "Disabled", "stop": true },
+        { "type": "service", "operationId": "SVC-09.op03", "name": "wisvc", "startup": "Disabled", "stop": false, "optional": true },
+        { "type": "service", "operationId": "SVC-09.op04", "name": "TabletInputService", "startup": "Manual", "stop": false, "optional": true },
+        { "type": "service", "operationId": "SVC-09.op05", "name": "WbioSrvc", "startup": "Manual", "stop": false, "optional": true }
+      ]
+    },
+
+    {
+      "id": "TSK-01", "name": "兼容性评估任务禁用", "category": "TSK", "risk": "low",
+      "nature": "optimize",
+      "desc": "禁用 \\Microsoft\\Windows\\Application Experience\\ 下全部任务。SdbinstMergeDbTask 的安全描述符只给管理员读取+执行（连 schtasks 也改不了，只有 SYSTEM 能改），故声明为改不了就跳过，其余任务照常禁用。",
+      "ops": [
+        { "type": "task", "operationId": "TSK-01.op01", "path": "\\Microsoft\\Windows\\Application Experience\\",
+          "optionalTasks": ["SdbinstMergeDbTask"] }
+      ]
+    },
+    {
+      "id": "TSK-02", "name": "客户体验改善计划任务禁用", "category": "TSK", "risk": "low",
+      "nature": "optimize",
+      "desc": "禁用 \\Microsoft\\Windows\\Customer Experience Improvement Program\\ 下全部任务。",
+      "ops": [
+        { "type": "task", "operationId": "TSK-02.op01", "path": "\\Microsoft\\Windows\\Customer Experience Improvement Program\\" }
+      ]
+    },
+    {
+      "id": "TSK-03", "name": "Autochk 代理任务禁用", "category": "TSK", "risk": "low",
+      "nature": "optimize",
+      "desc": "禁用磁盘诊断云验证任务 Autochk\\Proxy。",
+      "ops": [
+        { "type": "task", "operationId": "TSK-03.op01", "path": "\\Microsoft\\Windows\\Autochk\\", "task": "Proxy" }
+      ]
+    },
+    {
+      "id": "TSK-04", "name": "错误报告上传任务禁用", "category": "TSK", "risk": "low",
+      "nature": "optimize",
+      "desc": "禁用 Windows Error Reporting\\QueueReporting。",
+      "ops": [
+        { "type": "task", "operationId": "TSK-04.op01", "path": "\\Microsoft\\Windows\\Windows Error Reporting\\", "task": "QueueReporting" }
+      ]
+    },
+    {
+      "id": "TSK-05", "name": "DiskDiagnostic 诊断任务禁用", "category": "TSK", "risk": "low",
+      "nature": "optimize",
+      "desc": "禁用 DiskDiagnostic 定期诊断任务。",
+      "ops": [
+        { "type": "task", "operationId": "TSK-05.op01", "path": "\\Microsoft\\Windows\\DiskDiagnostic\\", "optional": true }
+      ]
+    },
+
+    {
+      "id": "PWR-01", "name": "切换高性能电源计划", "category": "PWR", "risk": "medium",
+      "nature": "optimize",
+      "desc": "切换到高性能计划 (SCHEME_MIN)，还原时切回原计划。",
+      "ops": [
+        { "type": "powerplan", "operationId": "PWR-01.op01", "target": "SCHEME_MIN", "name": "BaiWindowsTools 高性能" }
+      ]
+    },
+    {
+      "id": "PWR-07", "name": "电源计划：AMD 专用", "category": "PWR", "risk": "medium",
+      "nature": "optimize",
+      "desc": "导入随工具分发的 AMD 专用电源计划（原始名称 Ryan Dedicated AMD，作者署名 Richard & Yanyan）并切换过去。适用于 AMD 平台；Intel 机器请选 Intel 专用。回滚会切回原计划并删除本次导入的计划。",
+      "ops": [
+        { "type": "powerplan", "operationId": "PWR-07.op01",
+          "target": "b050bfd9-238e-4e7b-b719-1c9afbc22509",
+          "file": "ryan-dedicated-amd.pow",
+          "name": "AMD专用" }
+      ]
+    },
+    {
+      "id": "PWR-08", "name": "电源计划：Intel 专用", "category": "PWR", "risk": "medium",
+      "nature": "optimize",
+      "desc": "导入随工具分发的 Intel 专用电源计划（原始名称 Ryan Dedicated Intel，作者署名 Richard & Yanyan）并切换过去。适用于 Intel 平台；AMD 机器请选 AMD 专用。回滚会切回原计划并删除本次导入的计划。",
+      "ops": [
+        { "type": "powerplan", "operationId": "PWR-08.op01",
+          "target": "9e569630-10a6-451d-9a39-2fe661169983",
+          "file": "ryan-dedicated-intel.pow",
+          "name": "Intel专用" }
+      ]
+    },
+    {
+      "id": "PWR-02", "name": "USB 选择性暂停关闭", "category": "PWR", "risk": "low",
+      "nature": "optimize",
+      "desc": "AC/DC 均禁用 USB 选择性暂停，减少外设掉线/延迟。",
+      "ops": [
+        { "type": "powercfg", "operationId": "PWR-02.op01", "subgroup": "2a737441-1930-4402-8d77-b2bebba308a3", "setting": "48e6b7a6-50f5-4782-a5d4-53bb8f07e226", "data": 0, "rollbackData": 1 }
+      ]
+    },
+    {
+      "id": "PWR-03", "name": "处理器性能提升模式强化", "category": "PWR", "risk": "high", "needConfirm": true,
+      "nature": "optimize",
+      "desc": "PERFBOOSTMODE -> 2 (Aggressive)。频率更激进，发热与功耗上升。",
+      "ops": [
+        { "type": "powercfg", "operationId": "PWR-03.op01", "subgroup": "54533251-82be-4824-96c1-47b60b740d00", "setting": "be337238-0d82-4146-a960-4f3749d470c7", "data": 2, "rollbackData": 1 }
+      ]
+    },
+    {
+      "id": "PWR-04", "name": "快速启动关闭 (保留休眠)", "category": "PWR", "risk": "low",
+      "nature": "optimize",
+      "desc": "关闭混合关机/快速启动，但不删除 hiberfil.sys、不改变休眠 full/reduced 类型；回滚恢复原值。",
+      "ops": [
+        { "type": "registry", "operationId": "PWR-04.op01", "path": "HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Power", "name": "HiberbootEnabled", "kind": "DWord", "data": 0 }
+      ]
+    },
+    {
+      "id": "PWR-05", "name": "USB 意外移除恢复关闭", "category": "PWR", "risk": "low",
+      "nature": "optimize",
+      "desc": "关闭 USB 意外拔出后的电源恢复检测，降低 USB 栈开销。",
+      "ops": [
+        { "type": "registry", "operationId": "PWR-05.op01", "path": "HKLM:\\SYSTEM\\CurrentControlSet\\Control\\USB\\AutomaticSurpriseRemoval", "name": "AttemptRecoveryFromUsbPowerDrain", "kind": "DWord", "data": 0 }
+      ]
+    },
+    {
+      "id": "PWR-06", "name": "GPU 驱动超时容错 (TdrDelay)", "category": "PWR", "risk": "medium",
+      "nature": "optimize",
+      "desc": "TdrDelay=10 秒：重负载下驱动响应超时放宽，减少 TDR 重置黑屏。",
+      "ops": [
+        { "type": "registry", "operationId": "PWR-06.op01", "path": "HKLM:\\SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers", "name": "TdrDelay", "kind": "DWord", "data": 10 }
+      ]
+    },
+
+    {
+      "id": "NET-01", "name": "DNS 切换 (交互式)", "category": "NET", "risk": "low",
+      "nature": "optimize",
+      "desc": "选择网卡后切换 DNS (Cloudflare/Google/AliDNS)，还原时恢复 DHCP 自动获取。",
+      "ops": [
+        { "type": "dns", "operationId": "NET-01.op01", "interactive": true,
+          "providers": [
+            { "name": "Cloudflare (1.1.1.1 / 1.0.0.1)", "servers": ["1.1.1.1", "1.0.0.1"] },
+            { "name": "Google (8.8.8.8 / 8.8.4.4)", "servers": ["8.8.8.8", "8.8.4.4"] },
+            { "name": "AliDNS (223.5.5.5 / 223.6.6.6)", "servers": ["223.5.5.5", "223.6.6.6"] }
+          ] }
+      ]
+    },
+    {
+      "id": "NET-03", "name": "Nagle 算法关闭 (游戏延迟)", "category": "NET", "risk": "medium",
+      "nature": "optimize",
+      "desc": "对所有网卡接口设置 TcpAckFrequency=1 / TCPNoDelay=1，降低小包延迟。",
+      "ops": [
+        { "type": "registryEach", "operationId": "NET-03.op01", "root": "HKLM:\\SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters\\Interfaces", "values": [
+          { "name": "TcpAckFrequency", "kind": "DWord", "data": 1 },
+          { "name": "TCPNoDelay", "kind": "DWord", "data": 1 }
+        ] }
+      ]
+    },
+
+    {
+      "id": "APP-01", "name": "预装应用后台运行限制 (交互式勾选)", "category": "APP", "risk": "medium",
+      "nature": "optimize",
+      "desc": "枚举非核心 AppX 应用，勾选后禁止其后台运行。不卸载、不删除文件，回滚精确恢复原后台权限。",
+      "ops": [
+        { "type": "appxBackground", "operationId": "APP-01.op01", "interactive": true }
+      ]
+    },
+    {
+      "id": "APP-02", "name": "AI 相关应用后台运行限制", "category": "APP", "risk": "medium",
+      "nature": "optimize",
+      "desc": "限制 AiFabric / WindowsIntelligence / AIX 包的后台运行，不卸载组件。",
+      "ops": [
+        { "type": "appxBackground", "operationId": "APP-02.op01", "patterns": ["*AiFabric*", "*WindowsIntelligence*", "*AIX*"] }
+      ]
+    },
+
+    {
+      "id": "MNT-01", "name": "创建系统还原点", "category": "MNT", "risk": "low",
+      "nature": "tool",
+      "desc": "Checkpoint-Computer (MODIFY_SETTINGS)，批量操作前建议手动执行一次。",
+      "ops": [
+        { "type": "restorePoint", "operationId": "MNT-01.op01" }
+      ]
+    },
+    {
+      "id": "MNT-02", "name": "系统文件只读检查 (SFC + DISM)", "category": "MNT", "risk": "low", "readOnly": true,
+      "nature": "tool",
+      "desc": "执行 sfc /verifyonly 与 DISM /ScanHealth，只检查不修复，不产生系统变更。",
+      "ops": [
+        { "type": "command", "operationId": "MNT-02.op01", "shell": "cmd", "apply": "sfc /verifyonly", "rollback": "" },
+        { "type": "command", "operationId": "MNT-02.op02", "shell": "cmd", "apply": "DISM /Online /Cleanup-Image /ScanHealth", "rollback": "" }
+      ]
+    },
+    {
+      "id": "MNT-04", "name": "启动项查看 (只读)", "category": "MNT", "risk": "low", "readOnly": true,
+      "nature": "tool",
+      "desc": "列出注册表 Run 键与启动文件夹中的自启动项，不做任何修改。",
+      "ops": [
+        { "type": "command", "operationId": "MNT-04.op01", "shell": "powershell",
+          "apply": "Write-Output '== HKLM Run =='; if (Test-Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run') { Get-ItemProperty 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run' | Format-List } else { Write-Output '(该键不存在)' }; Write-Output '== HKCU Run =='; if (Test-Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Run') { Get-ItemProperty 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Run' | Format-List } else { Write-Output '(该键不存在)' }; Write-Output '== 启动文件夹 =='; $startup = [Environment]::GetFolderPath('Startup'); if (Test-Path $startup) { Get-ChildItem $startup | Select-Object Name } else { Write-Output '(该目录不存在)' }",
+          "rollback": "" }
+      ]
+    },
+
+    {
+      "id": "UI-01", "name": "任务栏图标左对齐", "category": "UI", "risk": "low",
+      "nature": "customize",
+      "needsExplorerRestart": true,
+      "conditions": { "buildMin": "10.0.22000" },
+      "desc": "任务栏图标靠左排列（Windows 11 默认居中）。应用后需重启资源管理器生效。",
+      "ops": [
+        { "type": "registry", "operationId": "UI-01.op01", "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "name": "TaskbarAl", "kind": "DWord", "data": 0 }
+      ]
+    },
+    {
+      "id": "UI-02", "name": "任务栏按钮从不合并（显示窗口标题）", "category": "UI", "risk": "low",
+      "nature": "customize",
+      "needsExplorerRestart": true,
+      "desc": "同一程序的多个窗口不再合并成一个按钮，每个窗口显示自己的标题。多显示器用的是另一个值，因此两个值一并设置。应用后需重启资源管理器生效。",
+      "ops": [
+        { "type": "registry", "operationId": "UI-02.op01", "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "name": "TaskbarGlomLevel", "kind": "DWord", "data": 2 },
+        { "type": "registry", "operationId": "UI-02.op02", "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "name": "MMTaskbarGlomLevel", "kind": "DWord", "data": 2 }
+      ]
+    },
+    {
+      "id": "UI-03", "name": "关闭资讯与兴趣（策略层）", "category": "UI", "risk": "low",
+      "nature": "optimize",
+      "conditions": { "buildMin": "10.0.22000" },
+      "desc": "从策略层关闭任务栏的资讯与兴趣（小组件）内容。只改用户侧开关时策略层可能把它带回来，所以这里设的是两个策略值。注意：任务栏上那个「小组件」按钮涉及两个 HKCU 值（TaskbarDa 与 ShellFeedsTaskbarViewMode），本机实测这两个值都受系统写保护——New-ItemProperty / Set-ItemProperty / reg.exe / .NET 直写全部被拒，而同一个键里的其他值却正常，因此没有把它们放进模块；要隐藏按钮请在系统设置里关。**应用本模块的副作用（实测）**：这两条策略会让「设置 → 个性化 → 任务栏」里的小组件开关变成「由你的组织管理」而置灰——想自己控制小组件的人会觉得被锁住了；而且由于 TaskbarDa 写不进去、本模块的回滚可能失败，策略会一直留着。要恢复：删掉这两个策略值（或回滚本模块的那条事务，但 TaskbarDa 那一步会如实报失败）。",
+      "ops": [
+        { "type": "registry", "operationId": "UI-03.op01", "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Feeds", "name": "EnableFeeds", "kind": "DWord", "data": 0 },
+        { "type": "registry", "operationId": "UI-03.op02", "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Dsh", "name": "AllowNewsAndInterests", "kind": "DWord", "data": 0 }
+      ]
+    },
+    {
+      "id": "UI-04", "name": "关闭任务栏「任务视图」按钮", "category": "UI", "risk": "low",
+      "nature": "customize",
+      "needsExplorerRestart": true,
+      "desc": "隐藏任务栏上的任务视图按钮（虚拟桌面仍可用 Win+Tab 打开）。应用后需重启资源管理器生效。",
+      "ops": [
+        { "type": "registry", "operationId": "UI-04.op01", "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "name": "ShowTaskViewButton", "kind": "DWord", "data": 0 }
+      ]
+    },
+    {
+      "id": "UI-05", "name": "任务栏右键增加「结束任务」", "category": "UI", "risk": "low",
+      "nature": "customize",
+      "needsExplorerRestart": true,
+      "conditions": { "buildMin": "10.0.22621" },
+      "desc": "在任务栏图标右键菜单里增加「结束任务」，可以直接结束卡住的程序（系统默认不显示这一项）。应用后需重启资源管理器生效。",
+      "ops": [
+        { "type": "registry", "operationId": "UI-05.op01", "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\TaskbarDeveloperSettings", "name": "TaskbarEndTask", "kind": "DWord", "data": 1 }
+      ]
+    },
+    {
+      "id": "UI-06", "name": "任务栏时钟显示秒", "category": "UI", "risk": "low",
+      "nature": "customize",
+      "needsExplorerRestart": true,
+      "desc": "任务栏时钟显示到秒。会略微增加 CPU 唤醒次数，笔记本上可能多耗一点电。应用后需重启资源管理器生效。",
+      "ops": [
+        { "type": "registry", "operationId": "UI-06.op01", "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "name": "ShowSecondsInSystemClock", "kind": "DWord", "data": 1 }
+      ]
+    },
+    {
+      "id": "UI-07", "name": "任务栏搜索框只显示图标", "category": "UI", "risk": "low",
+      "nature": "customize",
+      "needsExplorerRestart": true,
+      "desc": "任务栏搜索只保留一个放大镜图标，不再占用整条搜索框。取值 1 = 仅图标（0 隐藏、2 图标+标签、3 完整搜索框），本模块只做「仅图标」这一个方向，要别的样式请告诉我。应用后需重启资源管理器生效。",
+      "ops": [
+        { "type": "registry", "operationId": "UI-07.op01", "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Search", "name": "SearchboxTaskbarMode", "kind": "DWord", "data": 1 }
+      ]
+    },
+    {
+      "id": "UI-08", "name": "点击任务栏图标只切换该窗口", "category": "UI", "risk": "low",
+      "nature": "customize",
+      "needsExplorerRestart": true,
+      "desc": "程序有多个窗口时，点任务栏图标直接切到上次用的那个窗口，而不是在所有窗口之间轮换。应用后需重启资源管理器生效。",
+      "ops": [
+        { "type": "registry", "operationId": "UI-08.op01", "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "name": "LastActiveClick", "kind": "DWord", "data": 1 }
+      ]
+    },
+    {
+      "id": "UI-09", "name": "关闭所有应用通知（含锁屏）", "category": "UI", "risk": "medium",
+      "nature": "customize",
+      "desc": "关闭横幅通知与锁屏通知。注意：这会把**所有**应用的通知一起关掉，不只是某一个应用；只想屏蔽个别应用请在系统设置里逐个关。",
+      "ops": [
+        { "type": "registry", "operationId": "UI-09.op01", "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\PushNotifications", "name": "ToastEnabled", "kind": "DWord", "data": 0 },
+        { "type": "registry", "operationId": "UI-09.op02", "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\PushNotifications", "name": "LockScreenToastEnabled", "kind": "DWord", "data": 0 }
+      ]
+    },
+    {
+      "id": "UI-10", "name": "显示文件扩展名", "category": "UI", "risk": "low",
+      "nature": "customize",
+      "needsExplorerRestart": true,
+      "desc": "显示完整文件名（含扩展名）。强烈建议开启：能看穿「图片.jpg.exe」这类伪装。应用后需重启资源管理器生效。",
+      "ops": [
+        { "type": "registry", "operationId": "UI-10.op01", "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "name": "HideFileExt", "kind": "DWord", "data": 0 }
+      ]
+    },
+    {
+      "id": "UI-11", "name": "显示隐藏文件", "category": "UI", "risk": "low",
+      "nature": "customize",
+      "needsExplorerRestart": true,
+      "desc": "显示隐藏文件与文件夹（受保护的操作系统文件仍不显示）。应用后需重启资源管理器生效。",
+      "ops": [
+        { "type": "registry", "operationId": "UI-11.op01", "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "name": "Hidden", "kind": "DWord", "data": 1 }
+      ]
+    },
+    {
+      "id": "UI-12", "name": "资源管理器紧凑模式", "category": "UI", "risk": "low",
+      "nature": "customize",
+      "needsExplorerRestart": true,
+      "conditions": { "buildMin": "10.0.22000" },
+      "desc": "资源管理器的文件列表改用更紧凑的行高，一屏能放更多项目。应用后需重启资源管理器生效。",
+      "ops": [
+        { "type": "registry", "operationId": "UI-12.op01", "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "name": "UseCompactMode", "kind": "DWord", "data": 1 }
+      ]
+    },
+    {
+      "id": "UI-13", "name": "资源管理器项目复选框", "category": "UI", "risk": "low",
+      "nature": "customize",
+      "needsExplorerRestart": true,
+      "desc": "在文件与文件夹图标上显示复选框，方便一次勾选多个不相邻的项目。应用后需重启资源管理器生效。",
+      "ops": [
+        { "type": "registry", "operationId": "UI-13.op01", "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "name": "AutoCheckSelect", "kind": "DWord", "data": 1 }
+      ]
+    },
+    {
+      "id": "UI-14", "name": "关闭窗口抖动最小化（Aero Shake）", "category": "UI", "risk": "low",
+      "nature": "customize",
+      "needsExplorerRestart": true,
+      "desc": "关闭「抓住窗口晃动即最小化其他所有窗口」的行为，避免误触发。应用后需重启资源管理器生效。",
+      "ops": [
+        { "type": "registry", "operationId": "UI-14.op01", "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "name": "DisallowShaking", "kind": "DWord", "data": 1 }
+      ]
+    },
+    {
+      "id": "UI-15", "name": "关闭贴靠布局悬浮条", "category": "UI", "risk": "low",
+      "nature": "customize",
+      "needsExplorerRestart": true,
+      "desc": "关闭鼠标悬停在窗口最大化按钮上时弹出的贴靠布局条。贴靠功能本身仍可用（拖到屏幕边缘）。应用后需重启资源管理器生效。",
+      "ops": [
+        { "type": "registry", "operationId": "UI-15.op01", "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "name": "EnableSnapAssistFlyout", "kind": "DWord", "data": 0 }
+      ]
+    },
+    {
+      "id": "UI-16", "name": "关闭「同步提供程序通知」", "category": "UI", "risk": "low",
+      "nature": "customize",
+      "needsExplorerRestart": true,
+      "desc": "关闭资源管理器里的同步提示横幅（例如 OneDrive 的「同步提供程序」通知）。应用后需重启资源管理器生效。",
+      "ops": [
+        { "type": "registry", "operationId": "UI-16.op01", "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "name": "ShowSyncProviderNotifications", "kind": "DWord", "data": 0 }
+      ]
+    },
+    {
+      "id": "UI-17", "name": "资源管理器默认打开「此电脑」", "category": "UI", "risk": "low",
+      "nature": "customize",
+      "needsExplorerRestart": true,
+      "desc": "打开资源管理器（含 Win+E）时直接进入「此电脑」，而不是「快速访问」的最近文件列表。应用后需重启资源管理器生效。",
+      "ops": [
+        { "type": "registry", "operationId": "UI-17.op01", "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "name": "LaunchTo", "kind": "DWord", "data": 1 }
+      ]
+    },
+    {
+      "id": "UI-18", "name": "Win11 经典右键菜单", "category": "UI", "risk": "low",
+      "nature": "customize",
+      "needsExplorerRestart": true,
+      "conditions": { "buildMin": "10.0.22000" },
+      "desc": "恢复 Windows 11 的经典（完整）右键菜单：右键直接看到全部项目，不再需要先点「显示更多选项」。做法是新建 CLSID {86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\\InprocServer32 并把该键的**默认值**设为空；回滚会把这个键删掉（应用前不存在时）。应用后需重启资源管理器生效。",
+      "ops": [
+        { "type": "registry", "operationId": "UI-18.op01",
+          "path": "HKCU:\\SOFTWARE\\Classes\\CLSID\\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\\InprocServer32",
+          "name": "(default)", "kind": "String", "data": "",
+          "rollbackRemoveKey": "HKCU:\\SOFTWARE\\Classes\\CLSID\\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}" }
+      ]
+    },
+    {
+      "id": "UI-19", "name": "深色模式（应用与系统）", "category": "UI", "risk": "low",
+      "nature": "customize",
+      "desc": "应用与系统界面同时切到深色。两个值必须一起设，只改一个会出现「应用深色、任务栏浅色」的不一致。注：本工具自己的界面是浅色主题，与系统深浅色无关。",
+      "ops": [
+        { "type": "registry", "operationId": "UI-19.op01", "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize", "name": "AppsUseLightTheme", "kind": "DWord", "data": 0 },
+        { "type": "registry", "operationId": "UI-19.op02", "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize", "name": "SystemUsesLightTheme", "kind": "DWord", "data": 0 }
+      ]
+    },
+    {
+      "id": "UI-20", "name": "剪贴板历史（Win+V）", "category": "UI", "risk": "medium",
+      "nature": "capability",
+      "desc": "开启 Win+V 剪贴板历史，可回看近期复制过的内容。注意：这是**开启**一个会留存数据的系统功能，复制的密码、验证码也会被记录，请自行权衡。",
+      "ops": [
+        { "type": "registry", "operationId": "UI-20.op01", "path": "HKCU:\\Software\\Microsoft\\Clipboard", "name": "EnableClipboardHistory", "kind": "DWord", "data": 1 }
+      ]
+    },
+    {
+      "id": "UI-21", "name": "桌面图标全部显示", "category": "UI", "risk": "low",
+      "nature": "customize",
+      "needsExplorerRestart": true,
+      "desc": "把「此电脑、回收站、用户文件夹、网络、控制面板」五个常用桌面图标都设为显示（值 0 表示不隐藏）。五个图标各自独立记录原值，回滚时逐个恢复。应用后需重启资源管理器生效。",
+      "ops": [
+        { "type": "registry", "operationId": "UI-21.op01", "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\HideDesktopIcons\\NewStartPanel", "name": "{20D04FE0-3AEA-1069-A2D8-08002B30309D}", "kind": "DWord", "data": 0 },
+        { "type": "registry", "operationId": "UI-21.op02", "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\HideDesktopIcons\\NewStartPanel", "name": "{645FF040-5081-101B-9F08-00AA002F954E}", "kind": "DWord", "data": 0 },
+        { "type": "registry", "operationId": "UI-21.op03", "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\HideDesktopIcons\\NewStartPanel", "name": "{59031a47-3f72-44a7-89c5-5595fe6b30ee}", "kind": "DWord", "data": 0 },
+        { "type": "registry", "operationId": "UI-21.op04", "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\HideDesktopIcons\\NewStartPanel", "name": "{F02C1A0D-BE21-4350-88B0-7367FC96EF3C}", "kind": "DWord", "data": 0 },
+        { "type": "registry", "operationId": "UI-21.op05", "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\HideDesktopIcons\\NewStartPanel", "name": "{5399E694-6CE5-4D6C-8FCE-1D8870FDCBA0}", "kind": "DWord", "data": 0 }
+      ]
+    },
+    {
+      "id": "UI-22", "name": "隐藏所有桌面图标", "category": "UI", "risk": "low",
+      "nature": "customize",
+      "needsExplorerRestart": true,
+      "desc": "一键隐藏桌面上所有图标（桌面右键菜单仍可用，只是图标不显示）。应用后需重启资源管理器生效。",
+      "ops": [
+        { "type": "registry", "operationId": "UI-22.op01", "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "name": "HideIcons", "kind": "DWord", "data": 1 }
+      ]
+    },
+    {
+      "id": "UI-23", "name": "任务栏显示电池百分比", "category": "UI", "risk": "low",
+      "nature": "customize",
+      "needsExplorerRestart": true,
+      "conditions": { "buildMin": "10.0.26100" },
+      "desc": "在任务栏电池图标旁显示电量百分比。仅对带电池的设备有意义（台式机无效果）。应用后需重启资源管理器生效。",
+      "ops": [
+        { "type": "registry", "operationId": "UI-23.op01", "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "name": "IsBatteryPercentageEnabled", "kind": "DWord", "data": 1 }
+      ]
+    },
+    {
+      "id": "UI-24", "name": "重启资源管理器（让外观改动生效）", "category": "UI", "risk": "medium",
+      "nature": "tool",
+      "desc": "重启 explorer.exe，让任务栏、桌面图标、右键菜单这类由资源管理器读取的改动立即生效。它不修改任何配置、也没有可回滚的原值，因此可以反复执行；执行时任务栏与已打开的资源管理器窗口会闪一下再回来（已打开的窗口不会自动恢复）。若本机 Winlogon 关闭了 shell 自动重启（AutoRestartShell=0），引擎会直接拒绝执行，不会先把进程杀掉。",
+      "ops": [
+        { "type": "restartExplorer", "operationId": "UI-24.op01" }
+      ]
+    },
+
+    {
+      "id": "GAM-01", "name": "开启 Windows 游戏模式", "category": "GAM", "risk": "low",
+      "nature": "capability",
+      "desc": "开启 Windows 游戏模式（系统默认通常已是开启状态，本模块用于确认它是开的）。两个值一起设，避免只开了一半。",
+      "ops": [
+        { "type": "registry", "operationId": "GAM-01.op01", "path": "HKCU:\\Software\\Microsoft\\GameBar", "name": "AllowAutoGameMode", "kind": "DWord", "data": 1 },
+        { "type": "registry", "operationId": "GAM-01.op02", "path": "HKCU:\\Software\\Microsoft\\GameBar", "name": "AutoGameModeEnabled", "kind": "DWord", "data": 1 }
+      ]
+    },
+    {
+      "id": "GAM-02", "name": "开启游戏栏（Game Bar）", "category": "GAM", "risk": "low",
+      "nature": "capability",
+      "desc": "开启 Xbox 游戏栏：Win+G 面板、启动面板与新式游戏栏入口。不搬「新手提示索引」那类与功能无关的值。",
+      "ops": [
+        { "type": "registry", "operationId": "GAM-02.op01", "path": "HKCU:\\System\\GameConfigStore", "name": "GameBarEnabled", "kind": "DWord", "data": 1 },
+        { "type": "registry", "operationId": "GAM-02.op02", "path": "HKCU:\\Software\\Microsoft\\GameBar", "name": "ShowStartupPanel", "kind": "DWord", "data": 1 },
+        { "type": "registry", "operationId": "GAM-02.op03", "path": "HKCU:\\Software\\Microsoft\\GameBar", "name": "UseNexusForGameBarEnabled", "kind": "DWord", "data": 1 }
+      ]
+    },
+    {
+      "id": "GAM-03", "name": "关闭鼠标加速（提高指针精确度）", "category": "GAM", "risk": "medium",
+      "nature": "customize",
+      "desc": "关闭指针加速，让指针移动距离与手移动距离保持 1:1。射击游戏常用；用惯加速的人会觉得手感明显变化。这三个值在系统里本来就是字符串类型，因此按字符串写入。它们是登录时读取的指针参数，重新登录后必定生效。",
+      "ops": [
+        { "type": "registry", "operationId": "GAM-03.op01", "path": "HKCU:\\Control Panel\\Mouse", "name": "MouseSpeed", "kind": "String", "data": "0" },
+        { "type": "registry", "operationId": "GAM-03.op02", "path": "HKCU:\\Control Panel\\Mouse", "name": "MouseThreshold1", "kind": "String", "data": "0" },
+        { "type": "registry", "operationId": "GAM-03.op03", "path": "HKCU:\\Control Panel\\Mouse", "name": "MouseThreshold2", "kind": "String", "data": "0" }
+      ]
+    },
+    {
+      "id": "GAM-04", "name": "关闭全屏优化", "category": "GAM", "risk": "medium",
+      "nature": "optimize",
+      "desc": "关闭全屏优化（四个相关值一并设 0）。老游戏与多显示器场景常有效，部分新游戏可能反而变差，可按需回滚。",
+      "ops": [
+        { "type": "registry", "operationId": "GAM-04.op01", "path": "HKCU:\\System\\GameConfigStore", "name": "GameDVR_DXGIHonorFSEWindowsCompatible", "kind": "DWord", "data": 0 },
+        { "type": "registry", "operationId": "GAM-04.op02", "path": "HKCU:\\System\\GameConfigStore", "name": "GameDVR_FSEBehavior", "kind": "DWord", "data": 0 },
+        { "type": "registry", "operationId": "GAM-04.op03", "path": "HKCU:\\System\\GameConfigStore", "name": "GameDVR_FSEBehaviorMode", "kind": "DWord", "data": 0 },
+        { "type": "registry", "operationId": "GAM-04.op04", "path": "HKCU:\\System\\GameConfigStore", "name": "GameDVR_HonorUserFSEBehaviorMode", "kind": "DWord", "data": 0 }
+      ]
+    },
+    {
+      "id": "GAM-05", "name": "开启硬件加速 GPU 调度（HAGS）", "category": "GAM", "risk": "medium",
+      "nature": "optimize",
+      "desc": "开启硬件加速 GPU 调度。必须重启系统才生效；较老的显卡驱动可能导致画面异常或不稳定，出现异常时请回滚。",
+      "ops": [
+        { "type": "registry", "operationId": "GAM-05.op01", "path": "HKLM:\\SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers", "name": "HwSchMode", "kind": "DWord", "data": 2 }
+      ]
+    },
+    {
+      "id": "GAM-06", "name": "DLSS 版本指示器开启", "category": "GAM", "risk": "low",
+      "nature": "customize",
+      "conditions": { "service": "NvContainerLocalSystem" },
+      "desc": "在支持 DLSS 的游戏中于画面角落显示 DLSS 版本信息（1024 = 对所有版本显示；1 = 仅调试版本，0 = 关闭）。仅 NVIDIA 显卡机器适用：本模块以 NVIDIA 容器服务是否存在来判断，AMD/Intel 机器上会显示为「不支持」。改完需要重启游戏。",
+      "ops": [
+        { "type": "registry", "operationId": "GAM-06.op01", "path": "HKLM:\\SOFTWARE\\NVIDIA Corporation\\Global\\NGXCore", "name": "ShowDlssIndicator", "kind": "DWord", "data": 1024 }
+      ]
+    },
+
+    {
+      "id": "SYS-01", "name": "开机显示详细启动信息", "category": "SYS", "risk": "low",
+      "nature": "customize",
+      "desc": "开机、关机与登录时显示正在执行的详细步骤，卡住时能直接看出卡在哪一步。",
+      "ops": [
+        { "type": "registry", "operationId": "SYS-01.op01", "path": "HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System", "name": "VerboseStatus", "kind": "DWord", "data": 1 }
+      ]
+    },
+    {
+      "id": "SYS-02", "name": "关闭 DNS 智能多播名称解析", "category": "SYS", "risk": "low",
+      "nature": "optimize",
+      "desc": "关闭 DNS 客户端的智能多播名称解析，属于名称解析攻击面收敛（与已有关闭 LLMNR 的模块同一类）。依赖多播名称解析的极老局域网设备发现功能可能受影响。",
+      "ops": [
+        { "type": "registry", "operationId": "SYS-02.op01", "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows NT\\DNSClient", "name": "DisableSmartNameResolution", "kind": "DWord", "data": 1 }
+      ]
+    },
+    {
+      "id": "SYS-03", "name": "开启开发者模式", "category": "SYS", "risk": "low",
+      "nature": "capability",
+      "desc": "开启 Windows「开发人员模式」（设置 → 系统 → 开发者选项），安装与调试未签名应用包时需要。",
+      "ops": [
+        { "type": "registry", "operationId": "SYS-03.op01", "path": "HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\AppModelUnlock", "name": "AllowDevelopmentWithoutDevLicense", "kind": "DWord", "data": 1 }
+      ]
+    },
+    {
+      "id": "SYS-04", "name": "允许安装任意来源的商店应用（旁加载）", "category": "SYS", "risk": "medium",
+      "nature": "capability",
+      "desc": "允许安装任意受信任来源的 Microsoft Store 应用（旁加载）。对安全性略有影响，按需开启。",
+      "ops": [
+        { "type": "registry", "operationId": "SYS-04.op01", "path": "HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\AppModelUnlock", "name": "AllowAllTrustedApps", "kind": "DWord", "data": 1 }
+      ]
+    },
+    {
+      "id": "SYS-05", "name": "启用长路径支持（>260 字符）", "category": "SYS", "risk": "medium",
+      "nature": "capability",
+      "desc": "解除 260 字符的路径长度限制。需要重启系统生效；极个别老程序在长路径下可能报错。",
+      "ops": [
+        { "type": "registry", "operationId": "SYS-05.op01", "path": "HKLM:\\SYSTEM\\CurrentControlSet\\Control\\FileSystem", "name": "LongPathsEnabled", "kind": "DWord", "data": 1 }
+      ]
+    },
+
+    {
+      "id": "REG-14", "name": "活动历史记录关闭", "category": "REG", "risk": "low",
+      "nature": "optimize",
+      "desc": "关闭活动历史记录（时间线）：不再记录本机活动，也不上传/跨设备同步。",
+      "ops": [
+        { "type": "registry", "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\System", "name": "PublishUserActivities", "kind": "DWord", "data": 0, "operationId": "REG-14.op01" },
+        { "type": "registry", "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\System", "name": "EnableActivityFeed", "kind": "DWord", "data": 0, "operationId": "REG-14.op02" },
+        { "type": "registry", "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\System", "name": "PublishUserActivitiesOnUserConsent", "kind": "DWord", "data": 0, "operationId": "REG-14.op03" },
+        { "type": "registry", "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\System", "name": "UploadUserActivities", "kind": "DWord", "data": 0, "operationId": "REG-14.op04" }
+      ]
+    },
+
+    {
+      "id": "REG-15", "name": "关闭「查找我的设备」", "category": "REG", "risk": "low",
+      "nature": "optimize",
+      "desc": "关闭「查找我的设备」：不再定期上报位置以便远程定位本机。代价是设备丢失后无法通过微软账号定位。",
+      "ops": [
+        { "type": "registry", "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\FindMyDevice", "name": "AllowFindMyDevice", "kind": "DWord", "data": 0, "operationId": "REG-15.op01" }
+      ]
+    },
+
+    {
+      "id": "AI-07", "name": "关闭 Click to Do", "category": "AI", "risk": "low",
+      "nature": "optimize",
+      "conditions": {"buildMin": "10.0.26100"},
+      "desc": "关闭 Click to Do（24H2+ 的屏幕内容 AI 操作浮层）。",
+      "ops": [
+        { "type": "registry", "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI", "name": "DisableClickToDo", "kind": "DWord", "data": 1, "operationId": "AI-07.op01" },
+        { "type": "registry", "path": "HKCU:\\Software\\Policies\\Microsoft\\Windows\\WindowsAI", "name": "DisableClickToDo", "kind": "DWord", "data": 1, "operationId": "AI-07.op02" }
+      ]
+    },
+
+    {
+      "id": "TSK-06", "name": "反馈与诊断计划任务禁用", "category": "TSK", "risk": "low",
+      "nature": "optimize",
+      "desc": "禁用 \\Microsoft\\Windows\\Feedback\\Siuf\\（反馈遥测上传）与 \\Microsoft\\Windows\\Diagnosis\\（诊断计划）下的全部任务。",
+      "ops": [
+        { "type": "task", "path": "\\Microsoft\\Windows\\Feedback\\Siuf\\", "operationId": "TSK-06.op01" },
+        { "type": "task", "path": "\\Microsoft\\Windows\\Diagnosis\\", "operationId": "TSK-06.op02" }
+      ]
+    },
+
+    {
+      "id": "PWR-09", "name": "关闭电源节流（Power Throttling）", "category": "PWR", "risk": "medium",
+      "nature": "optimize",
+      "desc": "关闭 Power Throttling：系统不再为省电限制后台进程的 CPU 频率。前台响应更稳，笔记本耗电与发热会上升。",
+      "ops": [
+        { "type": "registry", "path": "HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Power\\PowerThrottling", "name": "PowerThrottlingOff", "kind": "DWord", "data": 1, "operationId": "PWR-09.op01" }
+      ]
+    },
+
+    {
+      "id": "SYS-06", "name": "服务宿主合并（减少 svchost 进程）", "category": "SYS", "risk": "medium",
+      "nature": "optimize",
+      "desc": "把服务宿主拆分阈值设到最大（0xFFFFFFFF，注册表里显示为 -1），让服务尽量合并到少数 svchost 进程里，省内存。代价是进程间隔离变弱；需要重启系统生效。",
+      "ops": [
+        { "type": "registry", "path": "HKLM:\\SYSTEM\\CurrentControlSet\\Control", "name": "SvcHostSplitThresholdInKB", "kind": "DWord", "data": -1, "operationId": "SYS-06.op01" }
+      ]
+    },
+
+    {
+      "id": "SYS-07", "name": "解除 WebDAV 大文件限制", "category": "SYS", "risk": "low",
+      "nature": "capability",
+      "desc": "把 WebDAV（WebClient 服务）单文件大小上限提到 4 GB（0xFFFFFFFF，注册表里显示为 -1），默认是 50 MB。",
+      "ops": [
+        { "type": "registry", "path": "HKLM:\\SYSTEM\\CurrentControlSet\\Services\\WebClient\\Parameters", "name": "FileSizeLimitInBytes", "kind": "DWord", "data": -1, "operationId": "SYS-07.op01" }
+      ]
+    },
+
+    {
+      "id": "SYS-08", "name": "Windows 更新暂停上限最大化", "category": "SYS", "risk": "medium",
+      "nature": "capability",
+      "desc": "把「暂停更新」可选天数上限设到最大（0xFFFFFFFF，注册表里显示为 -1）。注意：它让你能把系统更新推迟很久，长期不装安全修复是有代价的；Windows 家庭版本身不提供暂停功能，可能看不出效果。",
+      "ops": [
+        { "type": "registry", "path": "HKLM:\\SOFTWARE\\Microsoft\\WindowsUpdate\\UX\\Settings", "name": "FlightSettingsMaxPauseDays", "kind": "DWord", "data": -1, "operationId": "SYS-08.op01" }
+      ]
+    },
+
+    {
+      "id": "GAM-07", "name": "MMCSS 多媒体调度优化", "category": "GAM", "risk": "low",
+      "nature": "optimize",
+      "desc": "调整多媒体类调度服务：游戏任务获得高优先级调度、关闭多媒体网络限流、系统响应度取最小值。理论上有助于降低游戏卡顿与音频爆音；网络限流关闭后大流量下载可能更容易影响音频。",
+      "ops": [
+        { "type": "registry", "path": "HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile", "name": "NoLazyMode", "kind": "DWord", "data": 1, "operationId": "GAM-07.op01" },
+        { "type": "registry", "path": "HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile", "name": "AlwaysOn", "kind": "DWord", "data": 1, "operationId": "GAM-07.op02" },
+        { "type": "registry", "path": "HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile", "name": "NetworkThrottlingIndex", "kind": "DWord", "data": -1, "operationId": "GAM-07.op03" },
+        { "type": "registry", "path": "HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile", "name": "SystemResponsiveness", "kind": "DWord", "data": 10, "operationId": "GAM-07.op04" },
+        { "type": "registry", "path": "HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games", "name": "Priority", "kind": "DWord", "data": 2, "operationId": "GAM-07.op05" },
+        { "type": "registry", "path": "HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games", "name": "Scheduling Category", "kind": "String", "data": "High", "operationId": "GAM-07.op06" },
+        { "type": "registry", "path": "HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games", "name": "SFIO Priority", "kind": "String", "data": "High", "operationId": "GAM-07.op07" },
+        { "type": "registry", "path": "HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games", "name": "GPU Priority", "kind": "DWord", "data": 8, "operationId": "GAM-07.op08" }
+      ]
+    },
+
+    {
+      "id": "APP-03", "name": "禁止所有应用后台运行（全局）", "category": "APP", "risk": "medium",
+      "nature": "optimize",
+      "desc": "系统级关闭后台应用（相当于设置里「后台应用」总开关关掉）。注意：邮件同步、即时消息提醒、动态磁贴之类会停；需要哪个应用后台跑，请到设置里单独开。",
+      "ops": [
+        { "type": "registry", "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\BackgroundAccessApplications", "name": "GlobalUserDisabled", "kind": "DWord", "data": 1, "operationId": "APP-03.op01" },
+        { "type": "registry", "path": "HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Search", "name": "BackgroundAppGlobalToggle", "kind": "DWord", "data": 0, "operationId": "APP-03.op02" }
+      ]
+    },
+
+    {
+      "id": "UI-25", "name": "关闭视觉特效与动画", "category": "UI", "risk": "low",
+      "nature": "optimize",
+      "needsExplorerRestart": true,
+      "desc": "关闭任务栏动画、列表阴影、窗口透明与 Aero Peek 预览，减少合成开销、界面更干脆。应用后需重启资源管理器生效。",
+      "ops": [
+        { "type": "registry", "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "name": "TaskbarAnimations", "kind": "DWord", "data": 0, "operationId": "UI-25.op01" },
+        { "type": "registry", "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "name": "ListviewShadow", "kind": "DWord", "data": 0, "operationId": "UI-25.op02" },
+        { "type": "registry", "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize", "name": "EnableTransparency", "kind": "DWord", "data": 0, "operationId": "UI-25.op03" },
+        { "type": "registry", "path": "HKCU:\\Software\\Microsoft\\Windows\\DWM", "name": "EnableAeroPeek", "kind": "DWord", "data": 0, "operationId": "UI-25.op04" }
+      ]
+    },
+
+    {
+      "id": "UI-26", "name": "资源管理器启动延迟清零", "category": "UI", "risk": "low",
+      "nature": "optimize",
+      "needsExplorerRestart": true,
+      "desc": "去掉资源管理器启动时等待外壳扩展的延迟（StartupDelayInMSec=0），打开「此电脑 / 文件夹窗口」更快。应用后需重启资源管理器生效。",
+      "ops": [
+        { "type": "registry", "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Serialize", "name": "StartupDelayInMSec", "kind": "DWord", "data": 0, "operationId": "UI-26.op01" }
+      ]
+    },
+
+    {
+      "id": "UI-27", "name": "键盘重复延迟最短、速度最快", "category": "UI", "risk": "low",
+      "nature": "customize",
+      "desc": "把键盘按住后的重复延迟设为最短、重复速度设为最快（控制面板键盘设置的两个值，系统里本来就是字符串）。重新登录后完全生效。",
+      "ops": [
+        { "type": "registry", "path": "HKCU:\\Control Panel\\Keyboard", "name": "KeyboardDelay", "kind": "String", "data": "0", "operationId": "UI-27.op01" },
+        { "type": "registry", "path": "HKCU:\\Control Panel\\Keyboard", "name": "KeyboardSpeed", "kind": "String", "data": "31", "operationId": "UI-27.op02" }
+      ]
+    },
+
+    {
+      "id": "SYS-09", "name": "禁止 Windows Update 自动推送硬件驱动", "category": "SYS", "risk": "low",
+      "nature": "optimize",
+      "desc": "阻止 Windows 更新自动覆盖你手动装好的显卡、声卡等官方驱动，避免更新后游戏掉帧或驱动冲突。",
+      "ops": [
+        { "type": "registry", "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate", "name": "ExcludeWUDriversInQualityUpdate", "kind": "DWord", "data": 1, "operationId": "SYS-09.op01" }
+      ]
+    },
+
+    {
+      "id": "REG-16", "name": "关闭 Microsoft Office 遥测与诊断上报", "category": "REG", "risk": "low",
+      "nature": "optimize",
+      "desc": "禁用 Office 2016/2019/365 客户端诊断遥测、反馈与隐私上报。",
+      "ops": [
+        { "type": "registry", "path": "HKCU:\\Software\\Policies\\Microsoft\\Office\\16.0\\Common\\ClientTelemetry", "name": "DisableTelemetry", "kind": "DWord", "data": 1, "operationId": "REG-16.op01" },
+        { "type": "registry", "path": "HKCU:\\Software\\Policies\\Microsoft\\Office\\16.0\\Common\\ClientTelemetry", "name": "VerboseLogging", "kind": "DWord", "data": 0, "operationId": "REG-16.op02" },
+        { "type": "registry", "path": "HKCU:\\Software\\Policies\\Microsoft\\Office\\16.0\\Common\\Feedback", "name": "Enabled", "kind": "DWord", "data": 0, "operationId": "REG-16.op03" }
+      ]
+    },
+
+    {
+      "id": "NET-04", "name": "解除多媒体网络节流限制", "category": "NET", "risk": "low",
+      "nature": "optimize",
+      "desc": "解除 Windows 后台多媒体播放时对非多媒体网络吞吐的节流限制（NetworkThrottlingIndex=0xFFFFFFFF），适合游戏与大流量下载。",
+      "ops": [
+        { "type": "registry", "path": "HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile", "name": "NetworkThrottlingIndex", "kind": "DWord", "data": -1, "operationId": "NET-04.op01" }
+      ]
+    }
+  ]
+}

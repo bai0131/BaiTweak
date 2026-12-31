@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 2,
+  "catalogVersion": "1.0.0",
+  "profiles": [
+    {
+      "id": "privacy-essential",
+      "name": "隐私基础包 (推荐新手)",
+      "desc": "遥测/广告/搜索建议/兼容性遥测全关，服务与任务零风险项",
+      "modules": ["REG-01", "REG-02", "REG-03", "REG-04", "REG-06", "REG-07", "REG-09", "SVC-01", "TSK-01", "TSK-02", "TSK-03", "TSK-04"]
+    },
+    {
+      "id": "privacy-full",
+      "name": "隐私完整包",
+      "desc": "基础包 + 位置追踪 + 传递优化 + 诊断服务",
+      "modules": ["REG-01", "REG-02", "REG-03", "REG-04", "REG-05", "REG-06", "REG-07", "REG-09", "REG-10", "REG-14", "SVC-01", "SVC-03", "SVC-06", "SVC-07", "TSK-01", "TSK-02", "TSK-03", "TSK-04", "TSK-06"]
+    },
+    {
+      "id": "ai-off",
+      "name": "AI 组件全家关闭",
+      "desc": "Copilot / Recall / AI 服务 / 内置应用 AI 全部关闭",
+      "modules": ["AI-01", "AI-02", "AI-03", "AI-04", "AI-05", "AI-07"]
+    },
+    {
+      "id": "gaming",
+      "name": "游戏优化包",
+      "desc": "GameDVR 关闭 + 高性能电源 + USB 暂停关闭 + Xbox 服务降级",
+      "modules": ["REG-08", "PWR-01", "PWR-02", "SVC-04"]
+    },
+    {
+      "id": "recommended",
+      "name": "综合推荐包",
+      "desc": "隐私基础包 + AI 关闭 + 游戏优化 + 菜单延迟清零",
+      "modules": ["REG-01", "REG-02", "REG-03", "REG-04", "REG-06", "REG-07", "REG-08", "REG-09", "REG-13", "AI-01", "SVC-01", "TSK-01", "TSK-02", "TSK-06", "PWR-02"]
+    },
+    {
+      "id": "ui-explorer",
+      "name": "资源管理器顺手包",
+      "desc": "显示文件扩展名与隐藏文件、打开资源管理器直接进「此电脑」、关掉窗口抖动与同步提示横幅；最后一步重启资源管理器，让这些改动立刻生效",
+      "modules": ["UI-10", "UI-11", "UI-14", "UI-16", "UI-17", "UI-24"]
+    },
+    {
+      "id": "ui-taskbar",
+      "name": "任务栏调整包",
+      "desc": "任务栏图标左对齐、右键菜单里多出「结束任务」、点图标只切到上次用的那个窗口；最后一步重启资源管理器，让改动立刻生效",
+      "modules": ["UI-01", "UI-05", "UI-08", "UI-24"]
+    },
+    {
+      "id": "gaming-gpu",
+      "name": "游戏与显卡包",
+      "desc": "开启游戏模式、关闭全屏优化、开启硬件加速 GPU 调度（HAGS，需重启系统才生效）、放宽显卡驱动超时（TdrDelay=10）",
+      "modules": ["GAM-01", "GAM-04", "GAM-05", "GAM-07", "PWR-06"]
+    },
+    {
+      "id": "sys-features",
+      "name": "系统功能包",
+      "desc": "开机/关机显示详细步骤、关闭 DNS 智能多播名称解析、开启开发者模式。（长路径支持要重启系统、个别老程序还可能报错，因此没有放进包里，需要时单独点 SYS-05。）",
+      "modules": ["SYS-01", "SYS-02", "SYS-03"]
+    }
+  ]
+}
